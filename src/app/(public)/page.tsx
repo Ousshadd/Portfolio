@@ -1,42 +1,48 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import MathText from "@/components/qcm/MathText";
+import { Briefcase, Clock3, FileText, Mail, MapPin } from "lucide-react";
 import { submitContactMessage } from "@/lib/actions/contact";
 import { useLanguage } from "@/context/LanguageContext";
+
+const SERVICE_ANCHOR_IDS: Record<string, string | undefined> = {
+  "cloud-devops": "service-cloud",
+  "ia-onpremise": "service-ia",
+  "fullstack-mobile": "service-architecture",
+};
 
 const content = {
   FR: {
     hero: {
-      tag: "Accompagnement & Didactique de Haut Niveau",
-      titleStart: "L'art de la rigueur",
-      titleHighlight: "mathématique",
-      titleEnd: ", la force du code.",
-      desc: "J'accompagne les élèves et lycéens vers l'autonomie et l'excellence logique, tout en développant des architectures logicielles modernes et des solutions appliquées en science des données.",
-      badgeTitle: "Diagnostic gratuit",
-      badgeDesc: "Évaluez votre niveau en 15 minutes",
-      ctaPrimary: "COMMENCER LE TEST →",
-      ctaSecondary: "DÉCOUVRIR LES FORMULES DE COACHING",
+      tag: "Architecture Digitale & Consulting IA",
+      titleStart: "Penser le système.",
+      titleHighlight: "Architecturer",
+      titleEnd: " la transformation.",
+      desc: "De la conception d'infrastructures robustes à l'intégration d'une IA souveraine. Une approche hybride entre ingénierie et gouvernance pour piloter votre stratégie digitale",
+      badgeTitle: "Consultation Stratégique",
+      badgeDesc: "Échangez sur vos besoins en 15 minutes",
+      ctaPrimary: "PRENDRE RDV →",
+      ctaSecondary: "DÉCOUVRIR LES SERVICES",
     },
     metrics: {
-      titleStart: "Des résultats concrets et",
-      titleHighlight: "mesurables",
+      titleStart: "Des solutions intelligentes, robustes et",
+      titleHighlight: "bien gouvernées",
       subtitle:
-        "L'impact d'une pédagogie clinique, de la rigueur formelle et d'une ingénierie logicielle éprouvée.",
-      m1Val: "08+ Années",
-      m1Label: "Pratique Didactique en Établissement",
+        "L'alliance de l'intelligence artificielle, de l'ingénierie logicielle et de la gouvernance IT.",
+      m1Val: "Gouvernance IT",
+      m1Label: "Transformation digitale & stratégie",
       m1Desc:
-        "Spécialisation 1ère et 2ème année Bac Sciences Mathématiques & filières d'excellence.",
-      m2Val: "100%",
-      m2Label: "Raisonnement & Méthodologie Formelle",
+        "Master en Informatique, Gouvernance et Transformation Digitale. Pilotage de projets technologiques, alignement des systèmes d'information avec la stratégie métier et conduite du changement.",
+      m2Val: "100% IA & Data",
+      m2Label: "Recherche académique & modélisation",
       m2Desc:
-        "Remplacement du bachotage mécanique par l'analyse critique et la démonstration pure.",
-      m3Val: "Full-Stack",
-      m3Label: "Architecte Logiciel & Intégration IA",
+        "Doctorant chercheur à l'Université Mohammed V. Développement de systèmes intelligents et intégration de modèles d'IA avancés (LLM locaux, RAG, architectures NLP).",
+      m3Val: "Full-Stack & DevOps",
+      m3Label: "Architecture & infrastructure cloud",
       m3Desc:
-        "Conception de plateformes éducatives haute performance (Next.js, MariaDB, KaTeX, IA locale).",
+        "Conception d'architectures logicielles haute performance (FastAPI, Angular) et automatisation des déploiements cloud (Docker, Terraform, AWS, Kafka).",
     },
     pillars: {
       tag: "Champs d'Intervention",
@@ -64,426 +70,679 @@ const content = {
           desc: "Conception d'applications web scalables avec Next.js, TypeScript, MariaDB et déploiement conteneurisé Docker.",
         },
         {
-          tag: "Évaluation",
+          tag: "Intelligence Artificielle",
           num: "04",
-          title: "Plateforme Didactique",
-          desc: "Moteur QCM interactif avec feedback immédiat, rendu KaTeX et remédiation ciblée des lacunes.",
+          title: "Intégration IA & LLMs",
+          desc: "Conception d'agents intelligents, intégration de modèles d'inférence et automatisation des processus métier.",
         },
       ],
     },
-    coaching: {
-      tag: "Math Coaching",
-      titleStart: "Des mathématiques qui se comprennent, pas qui se",
-      titleHighlight: "récitent",
+    services: {
+      tag: "Offre de Services & Solutions",
+      titleStart: "De la vision stratégique à",
+      titleHighlight: "l'implémentation technique.",
       subtitle:
-        "Un accompagnement fondé sur la démonstration : diagnostic, plan personnalisé, entraînement guidé et suivi transparent. En français ou en anglais.",
-      levelsLabel: "Niveaux accompagnés",
-      levels: [
-        "3AC",
-        "Tronc Commun",
-        "1ère Bac SM / S",
-        "2ème Bac SM / S",
-        "Homeschooling",
-        "Français • English",
-      ],
-      tabFamilies: "Familles & élèves",
-      tabSchools: "Établissements",
-      methodTitle: "Une méthode en 4 étapes",
-      steps: [
+        "J'accompagne vos projets technologiques de bout en bout, avec une spécialisation forte en architectures distribuées et IA souveraine.",
+      cards: [
         {
+          id: "cloud-devops",
           num: "01",
-          title: "Diagnostiquer",
-          desc: "Un test gratuit de 15 minutes pour repérer précisément les lacunes de logique et de méthode.",
+          badge: "Cloud & DevOps",
+          title: "1. Ingénierie Cloud, DevOps & FinOps",
+          subtitle:
+            "« Industrialisez vos déploiements, sécurisez votre production et réduisez vos coûts Cloud. »",
+          deliverables: [
+            "Conteneurisation Docker & orchestration Kubernetes (EKS)",
+            "IaC (Terraform) & pipelines CI/CD",
+            "Optimisation des coûts Cloud (FinOps, instances Spot)",
+          ],
+          cta: "Optimiser votre infrastructure",
+          featured: false,
         },
         {
+          id: "ia-onpremise",
           num: "02",
-          title: "Planifier",
-          desc: "Un plan sur mesure : objectifs, rythme et priorités selon le niveau et l'échéance.",
+          badge: "IA Souveraine",
+          title: "2. IA Souveraine (On-Premise) & Automatisation",
+          subtitle:
+            "« Automatisez vos processus métiers par l'IA tout en gardant 100 % de vos données en interne. »",
+          deliverables: [
+            "Déploiement local de LLMs & Speech-to-Text hors-ligne",
+            "Extraction documentaire (OCR) & remplissage de formulaires",
+            "Logique IA intégrée à des règles métier personnalisées",
+          ],
+          cta: "Déployer votre IA locale",
+          featured: true,
         },
         {
+          id: "data-bi",
           num: "03",
-          title: "S'entraîner",
-          desc: "Des séances guidées centrées sur la démonstration, avec retours immédiats et corrections détaillées.",
+          badge: "Big Data & BI",
+          title: "3. Data Analyse, Big Data & Aide à la Décision",
+          subtitle:
+            "« Transformez vos données brutes en tableaux de bord prédictifs et en leviers de performance. »",
+          deliverables: [
+            "Dashboards interactifs & KPIs temps réel (Streamlit)",
+            "Pipelines ETL, détection d'anomalies & optimisation SQL",
+            "Traitement distribué Big Data & simulations (Monte Carlo)",
+          ],
+          cta: "Échanger sur vos données",
+          featured: false,
         },
         {
+          id: "fullstack-mobile",
           num: "04",
-          title: "Mesurer",
-          desc: "Des bilans réguliers partagés avec l'élève et les parents pour voir les progrès concrets.",
+          badge: "Web & Mobile",
+          title: "4. Développement Full-Stack, Mobile",
+          subtitle:
+            "« Des applications web et mobiles adaptées à vos besoins opérationnels. »",
+          deliverables: [
+            "Architectures Web & Microservices (Angular, React, FastAPI, Go)",
+            "Applications mobiles intelligentes (Flutter)",
+          ],
+          cta: "Bâtir votre application",
+          featured: false,
+        },
+        {
+          id: "governance-pmo",
+          num: "05",
+          badge: "Gouvernance & PMO",
+          title: "5. Gouvernance IT, PMO & Transformation Digitale",
+          subtitle:
+            "« Structurez vos projets technologiques et alignez votre système d'information sur vos objectifs. »",
+          deliverables: [
+            "Audit de maturité digitale & cartographie des processus",
+            "Pilotage de projets IT (PMO) & coordination technique",
+            "Conception de preuves de concept (PoC) R&D",
+          ],
+          cta: "Piloter vos projets",
+          featured: false,
         },
       ],
-      offersTitle: "Formules d'accompagnement",
-      featuredLabel: "Recommandé",
-      families: {
-        intro:
-          "Des formats souples, en présentiel ou à distance, adaptés à votre rythme.",
-        offers: [
-          {
-            tag: "Pour commencer",
-            title: "Diagnostic gratuit",
-            desc: "Évaluez le niveau réel en 15 minutes avec le moteur QCM.",
-            bullets: [
-              "Analyse immédiate des réponses",
-              "Pièges logiques repérés",
-              "Aucun engagement",
-            ],
-            cta: "Passer le test",
-            href: "/qcm",
-            featured: false,
-          },
-          {
-            tag: "Suivi ciblé",
-            title: "Coaching ciblé",
-            desc: "Des séances régulières pour combler les lacunes et gagner en autonomie.",
-            bullets: [
-              "Plan personnalisé",
-              "Séances en ligne ou en présentiel",
-              "Bilan régulier aux parents",
-            ],
-            cta: "Réserver un appel",
-            href: "#contact",
-            featured: true,
-          },
-          {
-            tag: "Scolarité à la maison",
-            title: "Programme Homeschooling",
-            desc: "Un cadre complet : progression, séances et évaluations tout au long de l'année.",
-            bullets: [
-              "Programme structuré par niveau",
-              "Évaluations et corrections",
-              "Français ou anglais",
-            ],
-            cta: "Demander un programme",
-            href: "#contact",
-            featured: false,
-          },
-          {
-            tag: "Échéances",
-            title: "Préparation intensive",
-            desc: "Un entraînement ciblé pour les devoirs surveillés, concours et examens.",
-            bullets: [
-              "Sujets types et méthodologie",
-              "Gestion du temps et de la rédaction",
-              "Sessions intensives",
-            ],
-            cta: "Me contacter",
-            href: "#contact",
-            featured: false,
-          },
-        ],
-      },
-      schools: {
-        intro:
-          "Des outils et des interventions pour mesurer le niveau des classes et remédier efficacement.",
-        offers: [
-          {
-            tag: "Évaluer",
-            title: "Diagnostic de classe",
-            desc: "Un test diagnostique pour une classe entière, avec synthèse des résultats.",
-            bullets: [
-              "Analyse par notion",
-              "Rapport de synthèse",
-              "Mise en place rapide",
-            ],
-            cta: "Demander une proposition",
-            href: "#contact",
-            featured: false,
-          },
-          {
-            tag: "Remédier",
-            title: "Ateliers de remédiation",
-            desc: "Des interventions ciblées sur les notions où la classe décroche.",
-            bullets: [
-              "Groupes de besoin",
-              "Démonstration et méthode",
-              "Présentiel ou distanciel",
-            ],
-            cta: "Demander une proposition",
-            href: "#contact",
-            featured: true,
-          },
-          {
-            tag: "Démarrer",
-            title: "Projet pilote",
-            desc: "Une classe, un trimestre : on mesure l'impact avant de s'engager plus loin.",
-            bullets: [
-              "Objectifs définis ensemble",
-              "Suivi et bilan final",
-              "Confidentialité des données élèves",
-            ],
-            cta: "Demander une proposition",
-            href: "#contact",
-            featured: false,
-          },
-        ],
-      },
+      deliverablesTitle: "Livrables & Cas d'usage concrets",
       assurance: [
         {
-          title: "Suivi transparent",
-          desc: "Des bilans réguliers partagés avec les parents.",
+          title: "Souveraineté & Sécurité",
+          desc: "Isolation stricte des données et architectures On-Premise hautement sécurisées.",
         },
         {
-          title: "Bilingue FR / EN",
-          desc: "Des séances dans la langue de votre choix.",
+          title: "Standards de Production",
+          desc: "Code modulaire, conteneurisé, testé et conçu pour une haute scalabilité.",
         },
         {
-          title: "Présentiel & distance",
-          desc: "Au Maroc ou en ligne, selon votre rythme.",
+          title: "Engagement Réactif",
+          desc: "Coordination agile, vision ROIste et respect strict des délais de livraison.",
         },
       ],
-      ctaTitle: "Prêt à progresser en mathématiques ?",
+      ctaTitle: "Prêt à lancer ou optimiser vos solutions digitales ?",
       ctaDesc:
-        "Commencez par le diagnostic gratuit, ou parlons de votre situation.",
-      ctaPrimary: "COMMENCER LE TEST →",
+        "Discutons de vos besoins d'architecture, d'ingénierie et d'intégration IA.",
+      ctaPrimary: "PRENDRE RDV →",
       ctaSecondary: "ME CONTACTER",
     },
-    computing: {
-      tag: "Computing Sciences",
-      titleStart: "Apprendre à penser comme un",
-      titleHighlight: "ingénieur",
+    parcours: {
+      tag: "Parcours Académique & Trajectoire",
+      titleStart: "Une trajectoire alliant rigueur",
+      titleHighlight: "formelle & technologies d'avenir",
       subtitle:
-        "De la logique booléenne à l'IA et à la cybersécurité : des parcours concrets, guidés par un ingénieur en activité.",
-      pathsTitle: "Parcours d'apprentissage",
+        "De l'exigence des mathématiques fondamentales à la gouvernance digitale et à la recherche doctorale en informatique.",
+      stat1Val: "2020 ➔ 2026+",
+      stat1Label: "Années d'Excellence",
+      stat2Val: "Bac ➔ Doctorat",
+      stat2Label: "Progression Continue",
+      stat3Val: "Maths & Info",
+      stat3Label: "Double Culture Scientifique",
+      cvButton: "Consulter le CV complet",
+      steps: [
+        {
+          year: "2020",
+          period: "Promotion 2020",
+          badge: "Fondations Scientifiques",
+          title: "Baccalauréat en Sciences Mathématiques",
+          institution: "Filière d'Excellence",
+          desc: "Formation intensive et sélective axée sur l'abstraction, l'analyse réelle, l'algèbre et la physique théorique. Acquisition d'une rigueur méthodique et d'une capacité d'analyse déductive poussée.",
+          tags: ["Sciences Mathématiques", "Algèbre & Analyse", "Raisonnement Déductif", "Physique Fondamentale"],
+          icon: "math",
+          status: "completed",
+        },
+        {
+          year: "2024",
+          period: "2020 — 2024",
+          badge: "Double Compétence Formelle",
+          title: "Licence Fondamentale en Mathématiques & Informatique",
+          institution: "Faculté des Sciences",
+          desc: "Synergie approfondie entre mathématiques pures et informatique : structures de données, algorithmique avancée, théorie des graphes, calcul numérique et fondations du génie logiciel.",
+          tags: ["Mathématiques Fondamentales", "Algorithmique & Complexité", "Structures de Données", "Calcul Numérique", "Bases de Données"],
+          icon: "code",
+          status: "completed",
+        },
+        {
+          year: "2026",
+          period: "2024 — 2026",
+          badge: "Cycle Supérieur & Stratégie SI",
+          title: "Master en Informatique, Gouvernance & Transformation Digitale",
+          institution: "Cycle Master Spécialisé",
+          desc: "Expertise de haut niveau en architecture des systèmes d'information, pilotage stratégique de projets IT (PMO), ingénierie Cloud/DevOps, sécurité et conduite du changement technologique par l'IA.",
+          tags: ["Architecture SI & Cloud", "Gouvernance IT & PMO", "Transformation Digitale", "IA Souveraine", "DevOps & FinOps"],
+          icon: "governance",
+          status: "completed",
+        },
+        {
+          year: "En cours",
+          period: "Depuis 2026 • En cours",
+          badge: "Recherche de Pointe & R&D",
+          title: "Doctorat en Gouvernance et Transformation Digitale",
+          institution: "Université Mohammed V",
+          desc: "Recherche doctorale sur la gouvernance des systèmes d’IA agentique : modélisation d’architectures souveraines intégrant supervision humaine, maîtrise des risques opérationnels et conformité des agents autonomes.",
+          tags: ["Gouvernance IA Agentique", "Systèmes Multi-Agents", "Auditabilité & Contrôle", "Sécurité & Conformité IA", "Publications R&D"],
+          icon: "phd",
+          status: "current",
+          isCurrent: true,
+        },
+      ],
+    },
+    computing: {
+      tag: "Ingénierie & R&D",
+      titleStart: "L'impact au croisement de la science et du",
+      titleHighlight: "code",
+      subtitle:
+        "Pas seulement des lignes de code : une méthodologie rigoureuse pour concevoir des systèmes résilients et intelligents.",
+      pathsTitle: "Ma vision de l'ingénierie",
       paths: [
         {
-          code: "PY",
-          title: "Python & Algorithmique",
-          desc: "Variables, boucles, fonctions, complexité : bâtir des bases solides.",
-          level: "Débutant → Avancé",
+          badge: "Méthodologie",
+          title: "La Rigueur Universitaire",
+          desc: "Appliquer la démarche scientifique pour analyser les problèmes complexes, documenter les solutions et garantir des bases théoriques solides avant de coder.",
         },
         {
-          code: "LOG",
-          title: "Logique & Données",
-          desc: "Logique booléenne, arithmétique binaire, structures de données et graphes.",
-          level: "Lycée",
+          badge: "Production-ready",
+          title: "La Pragmatique du Terrain",
+          desc: "Transformer la théorie en applications concrètes, sécurisées et prêtes pour la production, en respectant les contraintes réelles des entreprises.",
         },
         {
-          code: "WEB",
-          title: "Développement Web",
-          desc: "Construire de vraies applications avec Next.js, TypeScript et bases de données.",
-          level: "Intermédiaire",
+          badge: "Efficience",
+          title: "L'Obsession de la Performance",
+          desc: "Optimiser chaque ressource (CPU, RAM) et chaque milliseconde, que ce soit pour des architectures distribuées (Kafka) ou de l'IA en local.",
         },
         {
-          code: "IA",
-          title: "Initiation à l'IA",
-          desc: "Comprendre l'apprentissage automatique et utiliser les modèles avec esprit critique.",
-          level: "Intermédiaire",
+          badge: "IA locale",
+          title: "L'Autonomie Technologique",
+          desc: "Concevoir des systèmes qui n'ont pas besoin de dépendances externes coûteuses, en capitalisant sur l'IA locale (Ollama) et l'open-source.",
         },
         {
-          code: "SEC",
-          title: "Cybersécurité",
-          desc: "Hygiène numérique, mots de passe, chiffrement et bons réflexes de sécurité.",
-          level: "Tous niveaux",
+          badge: "Gouvernance",
+          title: "La Vision Globale",
+          desc: "Ne pas juste coder, mais comprendre l'impact d'un système sur toute l'organisation et anticiper sa transformation digitale à long terme.",
         },
         {
-          code: "PRJ",
-          title: "Projet Portfolio",
-          desc: "Un projet complet et présentable pour valoriser ses compétences.",
-          level: "Avancé",
+          badge: "Recherche / Doctorat",
+          title: "L'Évolution Continue",
+          desc: "Rester à la pointe de l'innovation grâce à une veille scientifique constante et à la recherche doctorale active à l'Université Mohammed V.",
         },
       ],
-      ladderTitle: "Une progression claire",
-      ladder: [
-        {
-          level: "Niveau 1",
-          title: "Découvrir",
-          desc: "Logique, algorithmes et premiers programmes.",
-        },
-        {
-          level: "Niveau 2",
-          title: "Construire",
-          desc: "Structures de données, web et bases de données.",
-        },
-        {
-          level: "Niveau 3",
-          title: "Maîtriser",
-          desc: "Projet complet, IA appliquée et sécurité.",
-        },
-      ],
-      terminalTitle: "Exemple de séance",
-      edgeBadge: "Master IA & Cybersécurité (en cours)",
-      edgeTitle: "Un ingénieur en activité, en formation continue",
+      terminalTitle: "Profil en action",
+      edgeBadge: "Mon engagement",
+      edgeTitle: "Pourquoi ce profil hybride fait la différence ?",
       edgeDesc:
-        "Développeur full-stack et étudiant en master IA & cybersécurité : ce que j'enseigne reste aligné sur ce que je construis et sur les pratiques actuelles.",
-      schoolTitle: "Pour les établissements",
-      schoolDesc:
-        "Des interventions courtes et concrètes pour initier les élèves au code et à la sécurité numérique.",
-      schoolItems: [
-        "Ateliers d'initiation au code",
-        "Club informatique / algorithmique",
-        "Sensibilisation à la cybersécurité",
-      ],
-      schoolCta: "Demander une proposition",
-      ctaPrimary: "RÉSERVER UNE SÉANCE →",
-      ctaSecondary: "VOIR LE MOTEUR QCM",
+        "Parce que j'ai un pied dans la recherche et l'autre dans le code, je ne vous apporte pas seulement une solution technique, mais une vision à long terme. Je ne cherche pas à appliquer des recettes, mais à créer des architectures intelligentes, pensées pour durer.",
     },
     projects: {
       tag: "Projets",
-      titleStart: "Des plateformes réelles, de 2013 à",
-      titleHighlight: "aujourd'hui",
+      titleStart: "De l'idée à la production :",
+      titleHighlight: "des solutions éprouvées",
       subtitle:
-        "Du site éducatif en PHP à une plateforme d'apprentissage assistée par l'IA : plus de dix ans de projets web construits pour des usages concrets.",
-      featuredBadge: "Startup • en cours depuis 2025",
-      featured: {
-        year: "2025",
-        name: "mathguidia.com",
-        href: "https://mathguidia.com",
-        category: "Plateforme éducative interactive",
-        desc: "Une plateforme d'apprentissage des mathématiques qui guide, mesure et suit la progression de chaque élève, avec des exercices prédéfinis et des exercices générés sur mesure par l'IA selon les besoins.",
-        features: [
-          "Exercices prédéfinis, organisés par niveau",
-          "Exercices générés par l'IA selon les besoins de l'élève",
-          "Mesure et suivi de la progression",
+        "Une décennie de projets complexes, de l'architecture web au déploiement d'intelligences artificielles souveraines.",
+      timelineTitle: "Projets & Réalisations Majeures",
+      visit: "Détails & Architecture",
+      speech2formDetails: {
+        eyebrow: "SOUVERAINETÉ & IA ON-PREMISE",
+        title: "Speech2Form : Automatisation de la saisie par dictée vocale locale",
+        objectiveLabel: "OBJECTIF BUSINESS & TECHNIQUE",
+        objective:
+          "Automatiser le remplissage de formulaires complexes par la voix, 100 % en local, sans fuite de données ni GPU coûteux.",
+        architectureLabel: "ARCHITECTURE DU SYSTÈME",
+        architecture: [
+          { title: "Entrée vocale", detail: "Micro ou fichier audio" },
+          { title: "Whisper local", detail: "Transcription" },
+          { title: "LLaMA 3.2 (3B)", detail: "Extraction structurée" },
+          { title: "RAG & Levenshtein", detail: "Validation et correspondance" },
+          { title: "API & base de données", detail: "Remplissage final" },
         ],
-        stack: ["Next.js", "MariaDB", "KaTeX", "IA"],
-        cta: "Visiter mathguidia.com",
+        missionsLabel: "MISSIONS RÉALISÉES",
+        missions: [
+          "Conception du pipeline audio vers des données structurées en JSON.",
+          "Optimisation et quantification de LLaMA via Ollama pour une inférence rapide sur CPU standard, sans GPU.",
+          "Développement d’un RAG déterministe et d’une correction par distance de Levenshtein pour fiabiliser les référentiels métier.",
+          "Réalisation de l’API FastAPI, de l’interface Angular et du déploiement Docker On-Premise.",
+        ],
+        impactLabel: "RÉSULTATS & IMPACT",
+        impact: [
+          { value: "9,7 ms", label: "par caractère" },
+          { value: "97 %", label: "d’exactitude" },
+          { value: "100 %", label: "souverain · zéro cloud" },
+        ],
+        stackLabel: "STACK TECHNIQUE",
+        stack: [
+          { category: "IA & NLP", technologies: "Whisper · LLaMA 3.2 · Ollama · RAG" },
+          { category: "Backend", technologies: "FastAPI · Python · Docker" },
+          { category: "Frontend", technologies: "Angular" },
+          { category: "Algorithmique", technologies: "Levenshtein · regex avancées" },
+        ],
+        action: "DISCUTER D’UN PROJET SIMILAIRE",
+        close: "Fermer la fenêtre Speech2Form",
       },
-      mockLabels: [
-        "Exercice prédéfini",
-        "Exercice généré par l'IA",
-        "Suivi de progression",
-      ],
-      timelineTitle: "Parcours en projets",
-      visit: "Visiter le site",
+      bigDataDetails: {
+        eyebrow: "BIG DATA & STREAMING ANALYTICS",
+        title: "Supervision Énergétique Big Data : Traitement & Stockage Temps Réel",
+        objectiveLabel: "OBJECTIF BUSINESS & TECHNIQUE",
+        objective:
+          "Ingérer, traiter et historiser en temps réel des millions de flux de consommation énergétique, avec une double visibilité instantanée et historique, sans perte de données.",
+        architectureLabel: "ARCHITECTURE DU SYSTÈME",
+        architecture: [
+          { title: "Flux de données", detail: "Capteurs ou fichiers CSV" },
+          { title: "Apache Kafka", detail: "Ingestion distribuée" },
+          { title: "TimescaleDB & Lakehouse", detail: "Stockage chaud et froid" },
+          { title: "Apache Spark", detail: "ETL et couches médaillon" },
+          { title: "Grafana", detail: "Visualisation et alertes" },
+        ],
+        missionsLabel: "MISSIONS RÉALISÉES",
+        missions: [
+          "Déploiement d’un cluster Kafka résilient avec rétention de 7 jours pour fiabiliser l’ingestion et éviter la perte de données.",
+          "Mise en place d’une architecture Lambda avec double écriture vers TimescaleDB (temps réel) et un Data Lakehouse (historique).",
+          "Développement de jobs ETL PySpark en couches Bronze, Silver et Gold, avec Delta Lake, Parquet et transactions ACID.",
+          "Provisioning IaC de tableaux de bord Grafana pour le suivi des KPIs et la gestion des alertes.",
+        ],
+        impactLabel: "RÉSULTATS & IMPACT",
+        impact: [
+          { value: "1 400+", label: "mesures par cycle" },
+          { value: "7 jours", label: "de rétention · zéro perte" },
+          { value: "100 %", label: "transactions ACID" },
+        ],
+        stackLabel: "STACK TECHNIQUE",
+        stack: [
+          { category: "Ingestion & streaming", technologies: "Apache Kafka · Zookeeper · Python" },
+          { category: "Traitement distribué", technologies: "Apache Spark · PySpark · Delta Lake · Parquet" },
+          { category: "Base de données", technologies: "TimescaleDB · PostgreSQL" },
+          { category: "DevOps & dataviz", technologies: "Docker · Docker Compose · Grafana · IaC" },
+        ],
+        action: "DISCUTER D’UN PROJET SIMILAIRE",
+        close: "Fermer la fenêtre Big Data",
+      },
+      cloudDetails: {
+        eyebrow: "CLOUD COMPUTING & DEVOPS",
+        title: "Optimisation Cloud EKS & FinOps",
+        objectiveLabel: "OBJECTIF BUSINESS & TECHNIQUE",
+        objective:
+          "Déployer une infrastructure Kubernetes hautement résiliente, capable d’absorber les pics de charge, tout en réduisant les coûts opérationnels jusqu’à 70 % grâce à l’automatisation.",
+        architectureLabel: "ARCHITECTURE DU SYSTÈME",
+        architecture: [
+          { title: "Code Terraform", detail: "Infrastructure as Code" },
+          { title: "AWS VPC", detail: "Réseau isolé" },
+          { title: "Amazon EKS", detail: "Control Plane Kubernetes" },
+          { title: "Instances EC2 Spot", detail: "Compute optimisé" },
+          { title: "Workloads", detail: "Pods Kubernetes" },
+        ],
+        missionsLabel: "MISSIONS RÉALISÉES",
+        missions: [
+          "Automatisation IaC du VPC, des sous-réseaux privés, de la NAT Gateway et du cluster avec Terraform, pour des environnements reproductibles.",
+          "Déploiement d’un cluster EKS isolé : AWS gère le Control Plane tandis que les nœuds de calcul sont sécurisés dans le réseau privé.",
+          "Intégration d’instances EC2 Spot pour réduire les coûts de calcul jusqu’à 76 % par rapport aux instances On-Demand.",
+          "Configuration de l’Auto Scaling et du self-healing Kubernetes pour ajuster les ressources et replanifier les pods après une interruption Spot.",
+        ],
+        impactLabel: "RÉSULTATS & IMPACT",
+        impact: [
+          { value: "-70 %", label: "de coûts Cloud" },
+          { value: "100 %", label: "automatisé avec Terraform" },
+          { value: "Self-healing", label: "haute disponibilité" },
+        ],
+        stackLabel: "STACK TECHNIQUE",
+        stack: [
+          { category: "Cloud provider", technologies: "Amazon Web Services · AWS" },
+          { category: "Infrastructure as Code", technologies: "Terraform" },
+          { category: "Orchestration", technologies: "Kubernetes · Amazon EKS" },
+          { category: "Réseau & compute", technologies: "AWS VPC · EC2 Spot · Auto Scaling Group" },
+        ],
+        action: "DISCUTER D’UN PROJET SIMILAIRE",
+        close: "Fermer la fenêtre Cloud EKS",
+      },
+      processMiningDetails: {
+        eyebrow: "PROCESS MINING & TRANSFORMATION DIGITALE",
+        title:
+          "Process Mining & Simulation E-Commerce : Optimisation du Cycle de Commande",
+        objectiveLabel: "L’OBJECTIF BUSINESS & TECHNIQUE",
+        objective:
+          "Comment conjuguer Process Mining et Business Intelligence pour transformer des logs d’événements bruts en outil de pilotage stratégique, identifier les goulots d’étranglement logistiques et simuler le ROI d’une digitalisation ?",
+        architectureLabel: "ARCHITECTURE DU SYSTÈME",
+        architecture: [
+          { title: "LOGS COMMANDES", detail: "Données brutes" },
+          { title: "PYTHON & PM4PY", detail: "Inductive Miner" },
+          { title: "POWER BI & DAX", detail: "KPIs & carte du Maroc" },
+          { title: "SIMULATION ROI", detail: "Scénarios OTIF" },
+          { title: "PILOTAGE TRELLO", detail: "Gouvernance agile" },
+        ],
+        missionsLabel: "MISSIONS RÉALISÉES",
+        missions: [
+          "Process Discovery & conformité : nettoyage des logs sous Python et découverte du processus réel avec l’algorithme Inductive Miner (réseaux de Petri, arbre de processus et DFG) pour localiser précisément les goulots d’étranglement.",
+          "Business Intelligence & géospatial : modélisation des données, création de mesures DAX (Lead Time, taux de service OTIF, anomalies) et cartographie des flux logistiques par ville au Maroc sous Power BI.",
+          "Simulation managériale (What-If) : intégration de paramètres dynamiques pour simuler l’impact de l’automatisation des workflows sur les délais de livraison et le taux de commandes à temps.",
+          "Stratégie & pilotage agile (PMO) : diagnostics SWOT, PESTEL (Maroc Digital 2030, loi 09-08) et 5 forces de Porter, traduits en dispositif de pilotage opérationnel et gouvernance par rôles sur Trello.",
+        ],
+        impactLabel: "RÉSULTATS & IMPACT",
+        impact: [
+          { value: "100 %", label: "fitness · conformité" },
+          { value: "-15 %", label: "Lead Time projeté" },
+          { value: "32,5 min", label: "goulot critique isolé" },
+        ],
+        stackLabel: "STACK TECHNIQUE DU PROJET",
+        stack: [
+          {
+            category: "Process Mining & Data",
+            technologies: "Python 3.10 · PM4Py · Inductive Miner · Petri Nets · DFG · Pandas",
+          },
+          {
+            category: "Business Intelligence",
+            technologies: "Power BI Desktop · Power Query · DAX · Cartographie",
+          },
+          {
+            category: "Gouvernance & PMO",
+            technologies: "Trello · Miro · BPMN · SWOT · PESTEL · Porter",
+          },
+        ],
+        action: "DISCUTER D’UN PROJET SIMILAIRE",
+        close: "Fermer la fenêtre Process Mining",
+      },
+      governanceDetails: {
+        eyebrow: "GOUVERNANCE IT & RISK MANAGEMENT",
+        title:
+          "Gouvernance des Risques IT & IA : Workflows Automatisés & Conformité",
+        objectiveLabel: "L’OBJECTIF BUSINESS & TECHNIQUE",
+        objective:
+          "Comment automatiser la détection, l’évaluation et la mitigation des risques IT critiques (par exemple, l’exposition publique d’un bucket AWS S3), tout en alignant la gestion de projet assistée par IA sur COBIT APO13 et le cadre réglementaire ?",
+        architectureLabel: "ARCHITECTURE DU SYSTÈME",
+        architecture: [
+          { title: "AWS S3 / IA CLOUD", detail: "Détection du risque" },
+          { title: "CLICKUP (APO13)", detail: "Ticket & champs" },
+          { title: "ANALYSE IA", detail: "Score & plan" },
+          { title: "ZAPIER", detail: "Orchestration" },
+          { title: "SLACK & SHEETS", detail: "Alerte & audit" },
+        ],
+        missionsLabel: "MISSIONS RÉALISÉES",
+        missions: [
+          "Gestion des risques COBIT APO13 : simulation d’un incident critique (bucket AWS S3 mal configuré exposant des données clients) et structuration du cycle de traitement sous ClickUp.",
+          "Évaluation & mitigation assistées par IA : paramétrage de champs personnalisés (impact 5/5, probabilité 3/5), calcul automatique du score de risque (15/25) à partir des historiques et génération du plan d’atténuation.",
+          "Automatisation & traçabilité No-Code : interconnexion via Zapier pour diffuser des alertes en temps réel sur Slack (#risques-it) et alimenter un registre des risques d’audit dans Google Sheets.",
+          "Cadrage réglementaire & benchmark IA : comparaison d’Asana, Monday.com et ClickUp, avec recommandations de gouvernance fondées sur la loi 09-08, l’EU AI Act et les recommandations du CESE.",
+        ],
+        impactLabel: "RÉSULTATS & IMPACT",
+        impact: [
+          { value: "COBIT APO13", label: "alignement de la gouvernance" },
+          { value: "Temps réel", label: "alertes · #risques-it" },
+          { value: "Automatique", label: "registre d’audit" },
+        ],
+        stackLabel: "STACK TECHNIQUE DU PROJET",
+        stack: [
+          {
+            category: "Gouvernance & référentiels",
+            technologies: "COBIT APO13 · Loi 09-08 · EU AI Act · PMBOK",
+          },
+          {
+            category: "Gestion de projet & IA",
+            technologies: "ClickUp · Asana · Monday.com",
+          },
+          {
+            category: "Automatisation & alerting",
+            technologies: "Zapier · Slack · Google Sheets",
+          },
+          {
+            category: "Cloud & sécurité",
+            technologies: "AWS S3 · Simulation de risque d’exposition",
+          },
+        ],
+        action: "DISCUTER D’UN PROJET SIMILAIRE",
+        close: "Fermer la fenêtre Gouvernance IT",
+      },
+      financialAnalysisDetails: {
+        eyebrow: "BUSINESS INTELLIGENCE & FINANCE",
+        title:
+          "Analyse Financière avec Power BI : Suivi & Pilotage Temps Réel",
+        objectiveLabel: "L’OBJECTIF BUSINESS & TECHNIQUE",
+        objective:
+          "Comment concevoir un tableau de bord interactif et dynamique pour suivre en temps réel les indicateurs financiers clés (revenus, marges, coûts et ventes) du secteur automobile et soutenir une prise de décision stratégique ?",
+        architectureLabel: "ARCHITECTURE DU SYSTÈME",
+        architecture: [
+          { title: "SCRIPT PYTHON", detail: "Génération automatique" },
+          { title: "SQL SERVER / MYSQL", detail: "Stockage structuré" },
+          { title: "DIRECT QUERY", detail: "Flux en temps réel" },
+          { title: "POWER BI", detail: "Tableaux de bord" },
+          { title: "PILOTAGE", detail: "Aide à la décision" },
+        ],
+        missionsLabel: "MISSIONS RÉALISÉES",
+        missions: [
+          "Automatisation & simulation (Python) : développement de scripts Python avec Pandas et NumPy pour générer et injecter en continu des données financières réalistes (revenus, bénéfices nets, cash-flow, dettes et coûts publicitaires).",
+          "Stockage & modélisation SQL : structuration des données financières et commerciales dans une base relationnelle SQL Server / MySQL pour assurer une extraction fluide et organisée.",
+          "Connexion temps réel (Direct Query) : mise en place du mode Direct Query dans Power BI pour actualiser les visuels sans dépendre de caches locaux.",
+          "Conception DataViz & analyse ROI : création d’un tableau de bord interactif filtrable par région au Maroc et par année/mois, notamment pour analyser le lien entre dépenses publicitaires et acquisition de clients.",
+        ],
+        impactLabel: "RÉSULTATS & IMPACT · DONNÉES SIMULÉES",
+        impact: [
+          { value: "33 M MAD", label: "de revenus suivis" },
+          { value: "6 897", label: "véhicules · 3 106 clients" },
+          { value: "Temps réel", label: "actualisation Direct Query" },
+        ],
+        stackLabel: "STACK TECHNIQUE DU PROJET",
+        stack: [
+          {
+            category: "Business Intelligence",
+            technologies: "Microsoft Power BI · Direct Query · Cartographie · KPIs",
+          },
+          {
+            category: "Bases de données",
+            technologies: "SQL Server · MySQL",
+          },
+          {
+            category: "Scripting & automatisation",
+            technologies: "Python · Pandas · NumPy",
+          },
+        ],
+        action: "DISCUTER D’UN PROJET SIMILAIRE",
+        close: "Fermer la fenêtre Analyse Financière",
+      },
       items: [
         {
-          year: "2013",
-          name: "preum.net",
-          href: "https://preum.net",
-          category: "Site web éducatif",
-          desc: "Un site web éducatif développé en HTML, CSS et PHP.",
-          stack: ["HTML", "CSS", "PHP"],
+          name: "Speech2Form",
+          category: "IA Souveraine & On-Premise",
+          desc: "Plateforme IA de remplissage automatique de formulaires par dictée vocale sans fuite de données (Whisper local, RAG déterministe, Ollama/LLaMA 3.2, FastAPI, Angular). 97% d'exactitude et 9,7 ms/caractère sur CPU standard.",
+          stack: ["Whisper", "LLaMA 3.2", "Ollama", "RAG", "FastAPI", "Angular", "Docker"],
+          badge: "IA Souveraine",
+          highlights: "97% exactitude · Zéro fuite de données · Déploiement sans GPU",
+          href: "#contact",
         },
         {
-          year: "2017",
-          name: "clubtennismeknes.com",
-          href: "https://clubtennismeknes.com",
-          category: "Site web de club sportif",
-          desc: "Le site du Club de Tennis de Meknès, conçu en complément de la gestion infographique du club.",
-          stack: ["Web", "Design graphique"],
+          name: "Optimisation Cloud EKS & FinOps",
+          category: "Cloud Computing & DevOps",
+          desc: "Déploiement IaC via Terraform d'un cluster Amazon EKS multi-AZ hautement résilient dans un VPC isolé avec sous-réseaux privés et NAT Gateway. Jusqu'à -70% de coûts Cloud via EC2 Spot, Auto Scaling dynamique et résilience Self-Healing sous Kubernetes.",
+          stack: ["AWS EKS", "Terraform", "Kubernetes", "AWS VPC", "EC2 Spot", "Auto Scaling", "FinOps"],
+          badge: "Cloud & FinOps",
+          highlights: "-70% de coûts Cloud · IaC Terraform · Self-Healing EKS",
+          href: "#contact",
         },
         {
-          year: "2021",
-          name: "segundo.com",
-          href: "https://segundo.com",
-          category: "Intégration API e-commerce",
-          desc: "Implémentation de l'Amazon Selling Partner API (SP-API) pour la gestion d'une dizaine de boutiques.",
-          stack: ["Amazon SP-API", "E-commerce", "Multi-boutiques"],
+          name: "Supervision Énergétique Big Data",
+          category: "Big Data & Streaming Analytics",
+          desc: "Architecture Lambda temps réel pour la supervision télémétrique de réseaux électriques. Ingestion Kafka/Zookeeper sous Docker, stockage hybride TimescaleDB & Data Lakehouse médaillon (Delta Lake ACID, Parquet), jobs Spark distribués et Grafana IaC.",
+          stack: ["Apache Kafka", "Apache Spark", "PySpark", "Delta Lake", "TimescaleDB", "Grafana", "Docker"],
+          badge: "Big Data & Streaming",
+          highlights: "Architecture Lambda · Ingestion Kafka · Delta Lake ACID",
+          href: "#contact",
+        },
+        {
+          name: "Process Mining & Simulation\nE-Commerce",
+          category: "Process Mining & Business Intelligence",
+          desc: "Diagnostic des goulots d'étranglement logistiques par Process Mining (Python pm4py, Inductive Miner, Réseaux de Petri, DFG). Tableau de bord Power BI (DAX, cartographie géospatiale Maroc, simulation Lead Time & OTIF) et pilotage agile Trello.",
+          stack: ["Python pm4py", "Power BI", "DAX", "Process Mining", "Petri Nets", "Trello PMO"],
+          badge: "Transformation Digitale",
+          highlights: "Inductive Miner · Simulation Power BI · Cartographie Maroc",
+          href: "#contact",
+        },
+        {
+          name: "Gouvernance des Risques IT & IA",
+          category: "Gouvernance IT & Risk Management",
+          desc: "Cadre automatisé de gestion des risques IT critiques et conformité IA aligné sur COBIT APO13. Workflows automatisés d'alerte et de mitigation via ClickUp, Zapier, Google Sheets et Slack, simulation de risques Cloud (S3) et cadrage réglementaire (CNDP, EU AI Act).",
+          stack: ["COBIT APO13", "ClickUp", "Zapier", "Slack API", "AWS S3", "Gouvernance IA", "Power BI"],
+          badge: "Gouvernance & Risques",
+          highlights: "Framework COBIT · Workflows automatisés · Régulation IA & CNDP",
+          href: "#contact",
+        },
+        {
+          name: "Analyse financière avec Power BI",
+          category: "Business Intelligence & Finance",
+          desc: "Tableau de bord interactif pour analyser les ventes, revenus, marges et coûts opérationnels d'une entreprise du secteur automobile, avec des filtres par région et période. Les données financières sont simulées et générées avec Python.",
+          stack: ["Power BI", "Python", "SQL Server", "MySQL"],
+          badge: "Analyse financière",
+          highlights: "KPI financiers · Analyse régionale · Données simulées",
+          href: "#contact",
         },
       ],
-      ctaTitle: "Un projet en tête ?",
+      ctaTitle: "Un projet d'architecture ou de transformation digitale ?",
       ctaDesc:
-        "Plateforme éducative, site web ou intégration d'API : parlons-en.",
+        "Intelligence artificielle, Big Data, Cloud Kubernetes ou gouvernance IT : échangeons sur vos objectifs stratégiques.",
       ctaBtn: "DISCUTER DE MON PROJET →",
     },
     diagnostic: {
-      tag: "Outil Didactique en Libre Accès",
-      titleStart: "Évaluez vos fondations en",
-      titleHighlight: "Mathématiques",
-      desc: "Ce test diagnostique cible précisément les pièges logiques récurrents (contraposée, implication, quantificateurs, ensembles) et offre une analyse immédiate de vos réponses.",
-      levelLabel: "Niveau académique",
-      emailLabel: "Adresse Email (Sauvegarde de la progression)",
-      btnStart: "LANCER LE TEST DIAGNOSTIQUE →",
-      sampleBadge: "Extrait Didactique",
-      sampleTopic: "Raisonnement Formel",
-      sampleQuestion:
-        "Soit $A$ et $B$ deux sous-ensembles d'un univers $E$. Quelle proposition caractérise exactement l'inclusion $A \\subset B$ ?",
+      tag: "Consultation & Cadrage",
+      titleStart: "Échangez sur votre vision",
+      titleHighlight: "technologique",
+      desc: "Bénéficiez d'une analyse préliminaire de vos enjeux d'architecture logicielle, de modernisation cloud et d'intégration de modèles d'IA adaptés à vos cas d'usage.",
+      levelLabel: "Type d’intervention",
+      emailLabel: "Adresse Email professionnelle",
+      btnStart: "PRENDRE RDV →",
+      needsBadge: "DÉCOUVREZ VOS BESOINS",
+      objectiveTitle: "Quel est l'objectif de votre projet ?",
+      interventions: [
+        {
+          id: "web-cloud",
+          label: "Architecture Web & Cloud (Angular, Node.js, Docker)",
+          topic: "Architecture Web & Cloud",
+          goals: [
+            { id: "scalable", label: "Concevoir une architecture web/cloud scalable et sécurisée" },
+            { id: "modernize", label: "Moderniser mes applications avec Angular, Node.js et Docker" },
+            { id: "deploy", label: "Déployer une infrastructure cloud fiable et automatisée" },
+          ],
+        },
+        {
+          id: "ai-llm",
+          label: "Intégration Intelligence Artificielle & LLMs",
+          topic: "IA & LLMs",
+          goals: [
+            { id: "llms", label: "Intégrer des LLMs locaux ou via API" },
+            { id: "agents", label: "Automatiser mes processus avec des agents IA" },
+            { id: "sovereign", label: "Exploiter mes données avec une IA souveraine" },
+          ],
+        },
+        {
+          id: "systems-audit",
+          label: "Audit & Optimisation de Systèmes",
+          topic: "Audit de systèmes",
+          goals: [
+            { id: "performance", label: "Auditer la performance et la scalabilité de mes systèmes" },
+            { id: "costs", label: "Réduire les coûts et optimiser les ressources" },
+            { id: "security", label: "Renforcer la sécurité et la fiabilité de l'infrastructure" },
+          ],
+        },
+        {
+          id: "strategic-advisory",
+          label: "Accompagnement & Conseil Stratégique",
+          topic: "Conseil stratégique",
+          goals: [
+            { id: "roadmap", label: "Définir une feuille de route technologique claire" },
+            { id: "choices", label: "Choisir les architectures et technologies adaptées" },
+            { id: "transformation", label: "Piloter la transformation digitale de mon organisation" },
+          ],
+        },
+      ],
     },
     certs: {
       tag: "Accréditations & Titres",
-      titleStart: "Certifications & Badges",
-      titleHighlight: "Professionnels",
+      titleStart: "Certifications & Formations",
+      titleHighlight: "Professionnelles",
       subtitle:
-        "Validation officielle des acquis en sciences, programmation et pédagogie.",
-      c1Org: "Cisco Networking Academy",
-      c1Title: "Python Essentials 1 & Programming",
-      c1Desc:
-        "Structures algorithmiques, POO, modularité et programmation logicielle certifiée.",
-      c2Org: "Ministère de l'Éducation Nationale / CRMEF",
-      c2Title: "Certificat d'Aptitude Pédagogique (CRMEF)",
+        "Certifications obtenues et formations en cours en Python, Deep Learning, IA générative et Excel.",
+      c1Org: "University of Michigan · Coursera",
+      c1Title: "Python for Everybody Specialization",
+      c1Desc: "Spécialisation complète en programmation Python.",
+      c1Foot: "Certificat obtenu · 5 septembre 2024",
+      c2Org: "DeepLearning.AI",
+      c2Title: "Machine Learning Specialization",
       c2Desc:
-        "Formation professionnelle à la didactique des mathématiques et à l'ingénierie d'évaluation.",
-      c3Org: "Université des Sciences",
-      c3Title: "Licence en Mathématiques & Informatique",
+        "Parcours de formation en Machine Learning : apprentissage supervisé, algorithmes avancés et apprentissage non supervisé.",
+      c2Foot: "Certificat obtenu · 10 janvier 2026",
+      c3Org: "DeepLearning.AI",
+      c3Title: "Generative AI with Large Language Models",
       c3Desc:
-        "Analyse générale, algèbre fondamentale, structures de données et modélisation formelle.",
-      c4Org: "AI & Data Science Track",
-      c4Title: "Applied Machine Learning & Local LLMs",
-      c4Desc:
-        "Intégration d'architectures d'inférence locale pour l'analyse didactique de données.",
-    },
-    testimonials: {
-      tag: "Validation par les Résultats",
-      titleStart: "Retours d'Accompagnement &",
-      titleHighlight: "Avis",
-      tabEdu: "Élèves & Parents",
-      tabTech: "Partenaires & Tech",
-      edu1Quote:
-        "Grâce à sa méthode clinique axée sur la logique et la compréhension des axiomes, mon fils en 1ère Bac Sciences Maths a consolidé ses résultats au-dessus de 16/20 en éliminant toute hésitation dans ses démonstrations.",
-      edu1Author: "Mme Alami — Parent d'élève (1Bac SM)",
-      edu2Quote:
-        "Les évaluations diagnostiques interactives et les bilans m'ont appris à structurer mes rédactions rigoureusement pour les concours et les devoirs surveillés.",
-      edu2Author: "Yassine B. — Candidat Baccalauréat",
-      tech1Quote:
-        "Une alliance rare entre rigueur mathématique et architecture Next.js/MariaDB. Les systèmes développés allient robustesse de données et haute vitesse d'exécution.",
-      tech1Author: "Lead Developer — Projets Partenaires",
-      tech2Quote:
-        "Mohamed apporte un regard méthodologique pointu sur les algorithmes d'analyse et les outils pédagogiques automatisés.",
-      tech2Author: "Directeur Produit EdTech",
+        "Formation sur les modèles de langage de grande taille et l'architecture Transformer.",
+      c3Foot: "Formation en cours",
+      c4Org: "LinkedIn Learning",
+      c4Title: "L'essentiel d'Excel (Microsoft 365)",
+      c4Desc: "Formation aux fonctionnalités essentielles de Microsoft Excel.",
+      c4Foot: "Certificat obtenu · juillet 2024",
     },
     contact: {
       titleStart: "Parlons de votre projet ou de vos",
       titleHighlight: "objectifs",
       subtitle:
-        "Pour un diagnostic mathématique personnalisé, une proposition pour votre établissement ou une collaboration en ingénierie logicielle.",
+        "Pour une mission d'architecture, un audit de données, le déploiement d'une IA souveraine ou le pilotage de votre transformation digitale.",
       nameLabel: "Nom & Prénom",
       emailLabel: "Adresse Email",
-      natureLabel: "Nature de la demande",
-      opt1: "Coaching Didactique & Suivi Mathématiques (Lycée)",
-      optSchool: "Proposition pour un établissement scolaire",
-      opt2: "Projet de Développement Logiciel (Web / EdTech)",
-      opt3: "Consulting Systèmes de Données & IA",
-      opt4: "Autre demande",
-      detailsLabel: "Précisions",
+      natureLabel: "Domaine d'intervention",
+      detailsPlaceholder:
+        "Décrivez brièvement votre contexte, vos enjeux techniques ou vos délais...",
+      opt1: "Data Analyse, Big Data & Aide à la Décision",
+      opt2: "IA Souveraine (On-Premise) & Automatisation",
+      opt3: "Ingénierie Cloud, DevOps & FinOps",
+      opt4: "Développement Full-Stack, Mobile & IoT",
+      opt5: "Gouvernance IT, PMO & Transformation Digitale",
+      optOther: "Autre projet ou conseil",
+      detailsLabel: "Précisez vos besoins ou objectifs techniques...",
       btnSend: "ENVOYER LA DEMANDE →",
       postureTitle: "Posture Professionnelle",
       postureDesc:
-        "Une démarche fondée sur l'exigence intellectuelle, le respect des objectifs scolaires et la transparence des progrès.",
-      loc: "📍 Maroc • En présentiel et à distance",
-      status:
-        "💼 Coach en mathématiques & Ingénieur logiciel • Master IA & Cybersécurité (en cours)",
+        "Une démarche d'ingénierie rigoureuse, orientée valeur métier, respect des contraintes de souveraineté et excellence d'exécution.",
+      loc: "Maroc & International",
+      status: "Digital Solutions Architect & AI Consultant • Systèmes distribués, Cloud & IA",
+      responseTime: "Réponse sous 24 h ouvrées",
       networks: "Réseaux & Plateformes",
-      copy: "Mohamed Haddouche • Didactique Mathématique & Solutions Logicielles.",
+      copy: "Oussama Haddouche • Digital Solutions & AI Consulting.",
     },
   },
   EN: {
     hero: {
-      tag: "Advanced Coaching & Didactics",
-      titleStart: "The craft of",
-      titleHighlight: "mathematical",
-      titleEnd: "rigor, the power of code.",
-      desc: "Empowering secondary and high school students toward genuine logical inquiry and academic autonomy, while architecting modern web platforms and applied data solutions.",
-      badgeTitle: "Free Assessment",
-      badgeDesc: "Evaluate your level in 15 minutes",
-      ctaPrimary: "START THE TEST →",
-      ctaSecondary: "EXPLORE THE COACHING PROGRAMS",
+      tag: "Digital Solutions & AI Consulting",
+      titleStart: "Design the system.",
+      titleHighlight: "Architect",
+      titleEnd: " the transformation.",
+      desc: "From designing robust infrastructures to integrating sovereign AI. A hybrid approach between engineering and governance to drive your digital strategy.",
+      badgeTitle: "Strategic Consultation",
+      badgeDesc: "Discuss your roadmap in 15 minutes",
+      ctaPrimary: "BOOK A CALL →",
+      ctaSecondary: "EXPLORE SERVICES",
     },
     metrics: {
-      titleStart: "Proven results with",
-      titleHighlight: "measurable",
+      titleStart: "Intelligent, robust and",
+      titleHighlight: "well-governed solutions",
       subtitle:
-        "The direct impact of formal clarity, systematic inquiry, and robust software craftsmanship.",
-      m1Val: "08+ Years",
-      m1Label: "Classroom Didactic Practice",
+        "The combination of artificial intelligence, software engineering, and IT governance.",
+      m1Val: "IT Governance",
+      m1Label: "Digital transformation & strategy",
       m1Desc:
-        "Specialized in advanced secondary curricula (Sciences Maths & Prep Tracks).",
-      m2Val: "100%",
-      m2Label: "Formal Reasoning & Deduction",
+        "Master's degree in Computer Science, Governance, and Digital Transformation. Leading technology projects, aligning information systems with business strategy, and driving change.",
+      m2Val: "100% AI & Data",
+      m2Label: "Academic research & modeling",
       m2Desc:
-        "Replacing rote memorization with deductive proofs and critical thinking.",
-      m3Val: "Full-Stack",
-      m3Label: "Software Architect & AI Integrator",
+        "PhD researcher at Mohammed V University. Developing intelligent systems and integrating advanced AI models (local LLMs, RAG, and NLP architectures).",
+      m3Val: "Full-Stack & DevOps",
+      m3Label: "Cloud architecture & infrastructure",
       m3Desc:
-        "Designing high-performance educational engines (Next.js, MariaDB, KaTeX, on-device AI).",
+        "Designing high-performance software architectures (FastAPI, Angular) and automating cloud deployments (Docker, Terraform, AWS, Kafka).",
     },
     pillars: {
       tag: "Fields of Intervention",
@@ -512,392 +771,644 @@ const content = {
         },
         {
           num: "04",
-          tag: "Evaluation",
-          title: "Didactic QCM Engine",
-          desc: "Interactive testing engine with real-time feedback, KaTeX typesetting, and targeted conceptual remediation.",
+          tag: "Artificial Intelligence",
+          title: "AI & LLM Integration",
+          desc: "Architecting intelligent agents, on-device neural model inference, and automated data processing workflows.",
         },
       ],
     },
-    coaching: {
-      tag: "Math Coaching",
-      titleStart: "Mathematics you understand, not just",
-      titleHighlight: "memorize",
+    services: {
+      tag: "Services & Solutions",
+      titleStart: "From strategic vision to",
+      titleHighlight: "technical implementation.",
       subtitle:
-        "Coaching built on proof: diagnostic, personalized plan, guided practice and transparent progress. In French or English.",
-      levelsLabel: "Levels supported",
-      levels: [
-        "3AC",
-        "Tronc Commun",
-        "1st Bac SM / S",
-        "2nd Bac SM / S",
-        "Homeschooling",
-        "Français • English",
-      ],
-      tabFamilies: "Families & students",
-      tabSchools: "Schools",
-      methodTitle: "A 4-step method",
-      steps: [
+        "I support your technology projects end to end, with a strong specialization in distributed architectures and sovereign AI.",
+      cards: [
         {
+          id: "cloud-devops",
           num: "01",
-          title: "Diagnose",
-          desc: "A free 15-minute test that pinpoints the exact gaps in logic and method.",
+          badge: "Cloud & DevOps",
+          title: "1. Cloud Engineering, DevOps & FinOps",
+          subtitle:
+            "« Industrialize deployments, secure production, and optimize Cloud infrastructure costs. »",
+          deliverables: [
+            "Docker containerization & Kubernetes orchestration (EKS)",
+            "IaC (Terraform) & CI/CD pipelines",
+            "Cloud cost optimization (FinOps, Spot instances)",
+          ],
+          cta: "Optimize your Cloud",
+          featured: false,
         },
         {
+          id: "ia-onpremise",
           num: "02",
-          title: "Plan",
-          desc: "A tailored plan: goals, pace and priorities based on level and deadline.",
+          badge: "Sovereign AI",
+          title: "2. Sovereign AI (On-Premise) & Automation",
+          subtitle:
+            "« Automate your core business processes with AI while keeping 100% of your data on-premise. »",
+          deliverables: [
+            "On-premise deployment of local LLMs & offline Speech-to-Text",
+            "Document extraction (OCR) & automated form processing",
+            "AI logic integrated with custom business rules",
+          ],
+          cta: "Deploy on-premise AI",
+          featured: true,
         },
         {
+          id: "data-bi",
           num: "03",
-          title: "Train",
-          desc: "Guided sessions centered on proof, with instant feedback and detailed corrections.",
+          badge: "Big Data & BI",
+          title: "3. Data Analytics, Big Data & Decision Support",
+          subtitle:
+            "« Turn raw data into predictive dashboards and actionable performance drivers. »",
+          deliverables: [
+            "Interactive dashboards & real-time KPIs (Streamlit)",
+            "ETL pipelines, anomaly detection & SQL optimization",
+            "Distributed Big Data processing & simulations (Monte Carlo)",
+          ],
+          cta: "Discuss your data",
+          featured: false,
         },
         {
+          id: "fullstack-mobile",
           num: "04",
-          title: "Measure",
-          desc: "Regular progress reports shared with the student and parents.",
+          badge: "Web & Mobile",
+          title: "4. Full-Stack & Mobile Development",
+          subtitle:
+            "« Web and mobile applications tailored to your operational needs. »",
+          deliverables: [
+            "Web & Microservices architectures (Angular, React, FastAPI, Go)",
+            "Intelligent cross-platform mobile apps (Flutter)",
+          ],
+          cta: "Launch your application",
+          featured: false,
+        },
+        {
+          id: "governance-pmo",
+          num: "05",
+          badge: "IT Governance & PMO",
+          title: "5. IT Governance, PMO & Digital Transformation",
+          subtitle:
+            "« Structure technological initiatives and align information systems with business goals. »",
+          deliverables: [
+            "Digital maturity audit & business process mapping",
+            "IT project management (PMO) & technical leadership",
+            "R&D Proof of Concept (PoC) design & implementation",
+          ],
+          cta: "Structure your projects",
+          featured: false,
         },
       ],
-      offersTitle: "Coaching programs",
-      featuredLabel: "Recommended",
-      families: {
-        intro: "Flexible formats, in person or online, adapted to your pace.",
-        offers: [
-          {
-            tag: "Start here",
-            title: "Free diagnostic",
-            desc: "Measure the real level in 15 minutes with the MCQ engine.",
-            bullets: [
-              "Instant analysis of answers",
-              "Logical pitfalls identified",
-              "No commitment",
-            ],
-            cta: "Take the test",
-            href: "/qcm",
-            featured: false,
-          },
-          {
-            tag: "Focused support",
-            title: "Targeted coaching",
-            desc: "Regular sessions to close gaps and build independence.",
-            bullets: [
-              "Personalized plan",
-              "Online or in-person sessions",
-              "Regular reports to parents",
-            ],
-            cta: "Book a call",
-            href: "#contact",
-            featured: true,
-          },
-          {
-            tag: "Learning at home",
-            title: "Homeschooling program",
-            desc: "A complete framework: progression, sessions and assessments all year long.",
-            bullets: [
-              "Structured curriculum by level",
-              "Assessments and corrections",
-              "French or English",
-            ],
-            cta: "Request a program",
-            href: "#contact",
-            featured: false,
-          },
-          {
-            tag: "Deadlines",
-            title: "Intensive prep",
-            desc: "Focused training for tests, competitive exams and finals.",
-            bullets: [
-              "Model problems and method",
-              "Time and write-up management",
-              "Intensive sessions",
-            ],
-            cta: "Get in touch",
-            href: "#contact",
-            featured: false,
-          },
-        ],
-      },
-      schools: {
-        intro:
-          "Tools and interventions to measure class-level performance and remediate effectively.",
-        offers: [
-          {
-            tag: "Assess",
-            title: "Class diagnostic",
-            desc: "A diagnostic test for a whole class, with a summary of the results.",
-            bullets: [
-              "Analysis by concept",
-              "Summary report",
-              "Quick to set up",
-            ],
-            cta: "Request a proposal",
-            href: "#contact",
-            featured: false,
-          },
-          {
-            tag: "Remediate",
-            title: "Remediation workshops",
-            desc: "Targeted interventions on the concepts where the class struggles.",
-            bullets: [
-              "Needs-based groups",
-              "Proof and method",
-              "In person or remote",
-            ],
-            cta: "Request a proposal",
-            href: "#contact",
-            featured: true,
-          },
-          {
-            tag: "Get started",
-            title: "Pilot project",
-            desc: "One class, one term: measure the impact before committing further.",
-            bullets: [
-              "Goals set together",
-              "Follow-up and final report",
-              "Student data confidentiality",
-            ],
-            cta: "Request a proposal",
-            href: "#contact",
-            featured: false,
-          },
-        ],
-      },
+      deliverablesTitle: "Deliverables & Concrete Use Cases",
       assurance: [
         {
-          title: "Transparent progress",
-          desc: "Regular reports shared with parents.",
+          title: "Sovereignty & Security",
+          desc: "Strict data isolation and hardened on-premise architectures.",
         },
         {
-          title: "Bilingual FR / EN",
-          desc: "Sessions in the language of your choice.",
+          title: "Production Standards",
+          desc: "Modular, containerized, rigorously tested code built for scale.",
         },
         {
-          title: "In person & online",
-          desc: "In Morocco or online, at your pace.",
+          title: "Agile Leadership",
+          desc: "Fast-paced coordination, ROI-focused methodology, and on-time delivery.",
         },
       ],
-      ctaTitle: "Ready to level up your mathematics?",
+      ctaTitle: "Ready to elevate your digital solutions?",
       ctaDesc:
-        "Start with the free diagnostic, or let's talk about your situation.",
-      ctaPrimary: "START THE TEST →",
+        "Let's discuss your architecture, software engineering, and AI integration needs.",
+      ctaPrimary: "BOOK A CALL →",
       ctaSecondary: "GET IN TOUCH",
     },
-    computing: {
-      tag: "Computing Sciences",
-      titleStart: "Learn to think like an",
-      titleHighlight: "engineer",
+    parcours: {
+      tag: "Academic Journey & Trajectory",
+      titleStart: "A trajectory bridging formal",
+      titleHighlight: "rigor & future technologies",
       subtitle:
-        "From boolean logic to AI and cybersecurity: hands-on learning paths guided by a working engineer.",
-      pathsTitle: "Learning paths",
+        "From fundamental mathematical proofs to digital enterprise governance and doctoral research in computer science.",
+      stat1Val: "2020 ➔ 2026+",
+      stat1Label: "Years of Academic Excellence",
+      stat2Val: "Bac ➔ Doctorate",
+      stat2Label: "Unbroken Progression",
+      stat3Val: "Maths & Computing",
+      stat3Label: "Dual Scientific Culture",
+      cvButton: "View Detailed Resume / CV",
+      steps: [
+        {
+          year: "2020",
+          period: "Class of 2020",
+          badge: "Scientific Foundations",
+          title: "Baccalaureate in Mathematical Sciences",
+          institution: "Excellence High School Track",
+          desc: "Intensive selective curriculum focusing on pure mathematical proofs, real analysis, abstract algebra, and theoretical physics. Cultivated deductive methodology, discipline, and systematic reasoning.",
+          tags: ["Mathematical Sciences", "Algebra & Calculus", "Deductive Reasoning", "Fundamental Physics"],
+          icon: "math",
+          status: "completed",
+        },
+        {
+          year: "2024",
+          period: "2020 — 2024",
+          badge: "Dual Scientific Core",
+          title: "Bachelor's Degree in Mathematics & Computer Science",
+          institution: "Faculty of Sciences",
+          desc: "Rigorous convergence between pure mathematics and computer science fundamentals: advanced algorithmics, abstract data structures, graph theory, numerical computing, and software engineering.",
+          tags: ["Fundamental Mathematics", "Algorithms & Complexity", "Data Structures", "Numerical Computing", "Databases"],
+          icon: "code",
+          status: "completed",
+        },
+        {
+          year: "2026",
+          period: "2024 — 2026",
+          badge: "Graduate Specialization",
+          title: "Master's in Computer Science, Governance & Digital Transformation",
+          institution: "Master Graduate Program",
+          desc: "Executive training in enterprise IT architecture, strategic project office management (PMO), cloud DevOps operations, security frameworks, and AI-driven organizational transformation.",
+          tags: ["IT Architecture & Cloud", "IT Governance & PMO", "Digital Transformation", "Sovereign AI", "DevOps & FinOps"],
+          icon: "governance",
+          status: "completed",
+        },
+        {
+          year: "In Progress",
+          period: "Since 2026 • In Progress",
+          badge: "Advanced Research & R&D",
+          title: "Ph.D. in Governance and Digital Transformation",
+          institution: "Mohammed V University",
+          desc: "Doctoral research on governance of agentic AI systems: modeling sovereign architectures with human oversight, operational risk control, and autonomous-agent compliance.",
+          tags: ["Agentic AI Governance", "Multi-Agent Systems", "Auditability & Control", "AI Safety & Compliance", "R&D Publications"],
+          icon: "phd",
+          status: "current",
+          isCurrent: true,
+        },
+      ],
+    },
+    computing: {
+      tag: "Engineering & R&D",
+      titleStart: "The impact at the intersection of science and",
+      titleHighlight: "code",
+      subtitle:
+        "More than lines of code: a rigorous methodology for designing resilient, intelligent systems.",
+      pathsTitle: "My engineering mindset",
       paths: [
         {
-          code: "PY",
-          title: "Python & Algorithmics",
-          desc: "Variables, loops, functions, complexity: build solid foundations.",
-          level: "Beginner → Advanced",
+          badge: "Methodology",
+          title: "Academic Rigor",
+          desc: "Apply the scientific method to analyze complex problems, document solutions, and establish solid theoretical foundations before coding.",
         },
         {
-          code: "LOG",
-          title: "Logic & Data",
-          desc: "Boolean logic, binary arithmetic, data structures and graphs.",
-          level: "High school",
+          badge: "Production-ready",
+          title: "Practicality in the Field",
+          desc: "Turn theory into concrete, secure, production-ready applications while respecting real-world business constraints.",
         },
         {
-          code: "WEB",
-          title: "Web Development",
-          desc: "Build real applications with Next.js, TypeScript and databases.",
-          level: "Intermediate",
+          badge: "Efficiency",
+          title: "Performance Obsession",
+          desc: "Optimize every resource (CPU, RAM) and every millisecond, whether for distributed architectures (Kafka) or local AI.",
         },
         {
-          code: "AI",
-          title: "Intro to AI",
-          desc: "Understand machine learning and use models with a critical mind.",
-          level: "Intermediate",
+          badge: "Local AI",
+          title: "Technological Autonomy",
+          desc: "Design systems without costly external dependencies, built on local AI (Ollama) and open source.",
         },
         {
-          code: "SEC",
-          title: "Cybersecurity",
-          desc: "Digital hygiene, passwords, encryption and good security reflexes.",
-          level: "All levels",
+          badge: "Governance",
+          title: "Global Perspective",
+          desc: "Go beyond coding: understand a system's impact across an organization and anticipate its long-term digital transformation.",
         },
         {
-          code: "PRJ",
-          title: "Portfolio Project",
-          desc: "A complete, presentable project that showcases real skills.",
-          level: "Advanced",
+          badge: "Research / PhD",
+          title: "Continuous Evolution",
+          desc: "Stay at the forefront of innovation through ongoing scientific research and active doctoral work at Mohammed V University.",
         },
       ],
-      ladderTitle: "A clear progression",
-      ladder: [
-        {
-          level: "Level 1",
-          title: "Discover",
-          desc: "Logic, algorithms and first programs.",
-        },
-        {
-          level: "Level 2",
-          title: "Build",
-          desc: "Data structures, web and databases.",
-        },
-        {
-          level: "Level 3",
-          title: "Master",
-          desc: "Full project, applied AI and security.",
-        },
-      ],
-      terminalTitle: "Sample session",
-      edgeBadge: "MSc candidate, AI & Cybersecurity",
-      edgeTitle: "A working engineer, always learning",
+      terminalTitle: "Profile in action",
+      edgeBadge: "My commitment",
+      edgeTitle: "Why does this hybrid profile make a difference?",
       edgeDesc:
-        "Full-stack developer and master's student in AI & cybersecurity: what I coach stays aligned with what I build and with current practice.",
-      schoolTitle: "For schools",
-      schoolDesc:
-        "Short, concrete interventions to introduce students to code and digital security.",
-      schoolItems: [
-        "Intro-to-code workshops",
-        "Computing / algorithmics club",
-        "Cybersecurity awareness sessions",
-      ],
-      schoolCta: "Request a proposal",
-      ctaPrimary: "BOOK A SESSION →",
-      ctaSecondary: "SEE THE MCQ ENGINE",
+        "With one foot in research and the other in code, I bring you more than a technical solution: a long-term vision. I don't apply recipes; I build intelligent architectures designed to last.",
     },
     projects: {
       tag: "Projects",
-      titleStart: "Real platforms, from 2013 to",
-      titleHighlight: "today",
+      titleStart: "From idea to production:",
+      titleHighlight: "proven solutions",
       subtitle:
-        "From a PHP educational website to an AI-assisted learning platform: over ten years of web projects built for real-world use.",
-      featuredBadge: "Startup • ongoing since 2025",
-      featured: {
-        year: "2025",
-        name: "mathguidia.com",
-        href: "https://mathguidia.com",
-        category: "Interactive educational platform",
-        desc: "A math learning platform that guides, measures and tracks each student's progress, with predefined exercises and exercises generated on demand by AI to fit each student's needs.",
-        features: [
-          "Predefined exercises, organized by level",
-          "AI-generated exercises tailored to the student's needs",
-          "Progress measurement and tracking",
+        "A decade of complex projects, from web architecture to sovereign artificial intelligence deployments.",
+      timelineTitle: "Featured Projects & Architectures",
+      visit: "Details & Architecture",
+      speech2formDetails: {
+        eyebrow: "SOVEREIGNTY & ON-PREMISE AI",
+        title: "Speech2Form: automated form filling with local voice dictation",
+        objectiveLabel: "BUSINESS & TECHNICAL GOAL",
+        objective:
+          "Automate complex form filling by voice, fully on-premise, with no data leaks and no costly GPUs.",
+        architectureLabel: "SYSTEM ARCHITECTURE",
+        architecture: [
+          { title: "Voice input", detail: "Microphone or audio file" },
+          { title: "Local Whisper", detail: "Transcription" },
+          { title: "LLaMA 3.2 (3B)", detail: "Structured extraction" },
+          { title: "RAG & Levenshtein", detail: "Validation and matching" },
+          { title: "API & database", detail: "Final form filling" },
         ],
-        stack: ["Next.js", "MariaDB", "KaTeX", "AI"],
-        cta: "Visit mathguidia.com",
+        missionsLabel: "WHAT I DELIVERED",
+        missions: [
+          "Designed the audio-to-structured-JSON processing pipeline.",
+          "Optimized and quantized LLaMA with Ollama for fast inference on standard CPUs, without a GPU.",
+          "Built deterministic RAG and Levenshtein-based correction for reliable matching against business reference data.",
+          "Delivered the FastAPI backend, Angular interface, and secure Docker On-Premise deployment.",
+        ],
+        impactLabel: "RESULTS & IMPACT",
+        impact: [
+          { value: "9.7 ms", label: "per character" },
+          { value: "97%", label: "accuracy" },
+          { value: "100%", label: "sovereign · zero cloud" },
+        ],
+        stackLabel: "TECH STACK",
+        stack: [
+          { category: "AI & NLP", technologies: "Whisper · LLaMA 3.2 · Ollama · RAG" },
+          { category: "Backend", technologies: "FastAPI · Python · Docker" },
+          { category: "Frontend", technologies: "Angular" },
+          { category: "Algorithms", technologies: "Levenshtein · advanced regex" },
+        ],
+        action: "DISCUSS A SIMILAR PROJECT",
+        close: "Close Speech2Form dialog",
       },
-      mockLabels: [
-        "Predefined exercise",
-        "AI-generated exercise",
-        "Progress tracking",
-      ],
-      timelineTitle: "A track record in projects",
-      visit: "Visit the site",
+      bigDataDetails: {
+        eyebrow: "BIG DATA & STREAMING ANALYTICS",
+        title: "Big Data Energy Monitoring: Real-Time Processing & Storage",
+        objectiveLabel: "BUSINESS & TECHNICAL GOAL",
+        objective:
+          "Ingest, process, and archive millions of energy consumption events in real time, with both live and historical visibility and no data loss.",
+        architectureLabel: "SYSTEM ARCHITECTURE",
+        architecture: [
+          { title: "Data streams", detail: "Sensors or CSV files" },
+          { title: "Apache Kafka", detail: "Distributed ingestion" },
+          { title: "TimescaleDB & Lakehouse", detail: "Hot and cold storage" },
+          { title: "Apache Spark", detail: "ETL and medallion layers" },
+          { title: "Grafana", detail: "Visualization and alerting" },
+        ],
+        missionsLabel: "WHAT I DELIVERED",
+        missions: [
+          "Deployed a resilient Kafka cluster with 7-day retention to secure ingestion and prevent data loss.",
+          "Implemented a Lambda architecture with dual writes to TimescaleDB (real-time) and a Data Lakehouse (historical).",
+          "Built PySpark ETL jobs across Bronze, Silver, and Gold layers using Delta Lake, Parquet, and ACID transactions.",
+          "Provisioned Grafana dashboards as IaC for KPI monitoring and alerting.",
+        ],
+        impactLabel: "RESULTS & IMPACT",
+        impact: [
+          { value: "1,400+", label: "measurements per cycle" },
+          { value: "7 days", label: "retention · zero data loss" },
+          { value: "100%", label: "ACID transactions" },
+        ],
+        stackLabel: "TECH STACK",
+        stack: [
+          { category: "Ingestion & streaming", technologies: "Apache Kafka · Zookeeper · Python" },
+          { category: "Distributed processing", technologies: "Apache Spark · PySpark · Delta Lake · Parquet" },
+          { category: "Database", technologies: "TimescaleDB · PostgreSQL" },
+          { category: "DevOps & dataviz", technologies: "Docker · Docker Compose · Grafana · IaC" },
+        ],
+        action: "DISCUSS A SIMILAR PROJECT",
+        close: "Close Big Data dialog",
+      },
+      cloudDetails: {
+        eyebrow: "CLOUD COMPUTING & DEVOPS",
+        title: "Cloud EKS & FinOps Optimization",
+        objectiveLabel: "BUSINESS & TECHNICAL GOAL",
+        objective:
+          "Deploy highly resilient Kubernetes infrastructure that absorbs traffic spikes while reducing operating costs by up to 70% through full automation.",
+        architectureLabel: "SYSTEM ARCHITECTURE",
+        architecture: [
+          { title: "Terraform code", detail: "Infrastructure as Code" },
+          { title: "AWS VPC", detail: "Isolated network" },
+          { title: "Amazon EKS", detail: "Kubernetes control plane" },
+          { title: "EC2 Spot instances", detail: "Cost-optimized compute" },
+          { title: "Workloads", detail: "Kubernetes pods" },
+        ],
+        missionsLabel: "WHAT I DELIVERED",
+        missions: [
+          "Automated the VPC, private subnets, NAT Gateway, and cluster with Terraform for reproducible environments.",
+          "Deployed an isolated EKS cluster: AWS manages the control plane while worker nodes run securely in a private network.",
+          "Integrated EC2 Spot instances to reduce compute costs by up to 76% compared with On-Demand instances.",
+          "Configured Auto Scaling and Kubernetes self-healing to adjust capacity and reschedule pods after Spot interruptions.",
+        ],
+        impactLabel: "RESULTS & IMPACT",
+        impact: [
+          { value: "-70%", label: "cloud costs" },
+          { value: "100%", label: "automated with Terraform" },
+          { value: "Self-healing", label: "high availability" },
+        ],
+        stackLabel: "TECH STACK",
+        stack: [
+          { category: "Cloud provider", technologies: "Amazon Web Services · AWS" },
+          { category: "Infrastructure as Code", technologies: "Terraform" },
+          { category: "Orchestration", technologies: "Kubernetes · Amazon EKS" },
+          { category: "Networking & compute", technologies: "AWS VPC · EC2 Spot · Auto Scaling Group" },
+        ],
+        action: "DISCUSS A SIMILAR PROJECT",
+        close: "Close Cloud EKS dialog",
+      },
+      processMiningDetails: {
+        eyebrow: "PROCESS MINING & DIGITAL TRANSFORMATION",
+        title: "Process Mining & E-Commerce Simulation: Order Cycle Optimization",
+        objectiveLabel: "BUSINESS & TECHNICAL GOAL",
+        objective:
+          "How can Process Mining and Business Intelligence turn raw event logs into a strategic decision-making tool, identify logistics bottlenecks, and simulate the ROI of digitalization?",
+        architectureLabel: "SYSTEM ARCHITECTURE",
+        architecture: [
+          { title: "ORDER LOGS", detail: "Raw data" },
+          { title: "PYTHON & PM4PY", detail: "Inductive Miner" },
+          { title: "POWER BI & DAX", detail: "KPIs & Morocco map" },
+          { title: "ROI SIMULATION", detail: "OTIF scenarios" },
+          { title: "TRELLO GOVERNANCE", detail: "Agile governance" },
+        ],
+        missionsLabel: "WHAT I DELIVERED",
+        missions: [
+          "Process discovery & conformance: cleaned event logs with Python and discovered the actual process using the Inductive Miner algorithm (Petri nets, process tree, and DFG) to pinpoint bottlenecks.",
+          "Business intelligence & geospatial analytics: modeled data, created DAX measures (Lead Time, OTIF service rate, anomalies), and mapped logistics flows by city in Morocco with Power BI.",
+          "Management simulation (What-If): integrated dynamic parameters to simulate how workflow automation affects delivery times and on-time order rates.",
+          "Strategy & agile PMO: conducted SWOT, PESTEL (Morocco Digital 2030, Law 09-08), and Porter's Five Forces analyses, translating them into operational oversight and role-based governance in Trello.",
+        ],
+        impactLabel: "RESULTS & IMPACT",
+        impact: [
+          { value: "100%", label: "fitness · conformance" },
+          { value: "-15%", label: "projected Lead Time" },
+          { value: "32.5 min", label: "critical bottleneck isolated" },
+        ],
+        stackLabel: "PROJECT TECH STACK",
+        stack: [
+          {
+            category: "Process Mining & Data",
+            technologies: "Python 3.10 · PM4Py · Inductive Miner · Petri Nets · DFG · Pandas",
+          },
+          {
+            category: "Business Intelligence",
+            technologies: "Power BI Desktop · Power Query · DAX · Mapping",
+          },
+          {
+            category: "Governance & PMO",
+            technologies: "Trello · Miro · BPMN · SWOT · PESTEL · Porter",
+          },
+        ],
+        action: "DISCUSS A SIMILAR PROJECT",
+        close: "Close Process Mining dialog",
+      },
+      governanceDetails: {
+        eyebrow: "IT GOVERNANCE & RISK MANAGEMENT",
+        title: "IT & AI Risk Governance: Automated Workflows & Compliance",
+        objectiveLabel: "BUSINESS & TECHNICAL GOAL",
+        objective:
+          "How can critical IT risks (such as a publicly exposed AWS S3 bucket) be detected, assessed, and mitigated automatically, while aligning AI-assisted project management with COBIT APO13 and regulatory requirements?",
+        architectureLabel: "SYSTEM ARCHITECTURE",
+        architecture: [
+          { title: "AWS S3 / CLOUD AI", detail: "Risk detection" },
+          { title: "CLICKUP (APO13)", detail: "Ticket & fields" },
+          { title: "AI ANALYSIS", detail: "Score & action plan" },
+          { title: "ZAPIER", detail: "Orchestration" },
+          { title: "SLACK & SHEETS", detail: "Alert & audit" },
+        ],
+        missionsLabel: "WHAT I DELIVERED",
+        missions: [
+          "COBIT APO13 risk management: simulated a critical incident involving a misconfigured AWS S3 bucket exposing customer data, then structured the response lifecycle in ClickUp.",
+          "AI-assisted assessment & mitigation: configured custom impact (5/5) and likelihood (3/5) fields, automatically calculated a risk score (15/25) from historical data, and generated a mitigation plan.",
+          "No-code automation & traceability: connected tools with Zapier to send real-time alerts to Slack (#risques-it) and automatically maintain an audit risk register in Google Sheets.",
+          "Regulatory scoping & AI benchmark: compared Asana, Monday.com, and ClickUp, and developed governance recommendations covering Law 09-08, the EU AI Act, and CESE guidance.",
+        ],
+        impactLabel: "RESULTS & IMPACT",
+        impact: [
+          { value: "COBIT APO13", label: "governance alignment" },
+          { value: "Real time", label: "alerts · #risques-it" },
+          { value: "Automated", label: "audit register" },
+        ],
+        stackLabel: "PROJECT TECH STACK",
+        stack: [
+          {
+            category: "Governance & frameworks",
+            technologies: "COBIT APO13 · Law 09-08 · EU AI Act · PMBOK",
+          },
+          {
+            category: "Project management & AI",
+            technologies: "ClickUp · Asana · Monday.com",
+          },
+          {
+            category: "Automation & alerting",
+            technologies: "Zapier · Slack · Google Sheets",
+          },
+          {
+            category: "Cloud & security",
+            technologies: "AWS S3 · Exposure risk simulation",
+          },
+        ],
+        action: "DISCUSS A SIMILAR PROJECT",
+        close: "Close IT Governance dialog",
+      },
+      financialAnalysisDetails: {
+        eyebrow: "BUSINESS INTELLIGENCE & FINANCE",
+        title:
+          "Financial Analysis with Power BI: Real-Time Monitoring & Decision Support",
+        objectiveLabel: "BUSINESS & TECHNICAL GOAL",
+        objective:
+          "How can an interactive, dynamic dashboard track key automotive financial indicators (revenue, margins, costs, and sales) in real time to support strategic decision-making?",
+        architectureLabel: "SYSTEM ARCHITECTURE",
+        architecture: [
+          { title: "PYTHON SCRIPT", detail: "Automated generation" },
+          { title: "SQL SERVER / MYSQL", detail: "Structured storage" },
+          { title: "DIRECT QUERY", detail: "Real-time data flow" },
+          { title: "POWER BI", detail: "Dashboards" },
+          { title: "DECISION SUPPORT", detail: "Business stakeholders" },
+        ],
+        missionsLabel: "WHAT I DELIVERED",
+        missions: [
+          "Automation & simulation (Python): developed Python scripts with Pandas and NumPy to continuously generate and ingest realistic financial data (revenue, net profit, cash flow, debt, and advertising costs).",
+          "SQL storage & modeling: structured financial and commercial data in a relational SQL Server / MySQL database for organized, efficient extraction.",
+          "Real-time connection (Direct Query): configured Power BI DirectQuery to refresh visuals without relying on local caches.",
+          "Data visualization & ROI analysis: created an interactive dashboard filterable by Moroccan region and year/month, including analysis of the relationship between advertising spend and customer acquisition.",
+        ],
+        impactLabel: "RESULTS & IMPACT · SIMULATED DATA",
+        impact: [
+          { value: "33M MAD", label: "revenue monitored" },
+          { value: "6,897", label: "vehicles · 3,106 customers" },
+          { value: "Real time", label: "DirectQuery refresh" },
+        ],
+        stackLabel: "PROJECT TECH STACK",
+        stack: [
+          {
+            category: "Business Intelligence",
+            technologies: "Microsoft Power BI · DirectQuery · Mapping · KPIs",
+          },
+          {
+            category: "Databases",
+            technologies: "SQL Server · MySQL",
+          },
+          {
+            category: "Scripting & automation",
+            technologies: "Python · Pandas · NumPy",
+          },
+        ],
+        action: "DISCUSS A SIMILAR PROJECT",
+        close: "Close Financial Analysis dialog",
+      },
       items: [
         {
-          year: "2013",
-          name: "preum.net",
-          href: "https://preum.net",
-          category: "Educational website",
-          desc: "An educational website built with HTML, CSS and PHP.",
-          stack: ["HTML", "CSS", "PHP"],
+          name: "Speech2Form",
+          category: "Sovereign AI & On-Premise",
+          desc: "On-Premise AI web platform for voice-driven automated form filling with zero cloud data leak (Whisper, deterministic RAG, Ollama/LLaMA 3.2, FastAPI, Angular). 97% accuracy and 9.7 ms/character on a standard CPU.",
+          stack: ["Whisper", "LLaMA 3.2", "Ollama", "RAG", "FastAPI", "Angular", "Docker"],
+          badge: "Sovereign AI",
+          highlights: "97% accuracy · Zero data leak · GPU-less deployment",
+          href: "#contact",
         },
         {
-          year: "2017",
-          name: "clubtennismeknes.com",
-          href: "https://clubtennismeknes.com",
-          category: "Sports club website",
-          desc: "The website of the Meknès Tennis Club, built alongside the club's graphic design work.",
-          stack: ["Web", "Graphic design"],
+          name: "AWS EKS Cluster & Spot Optimization",
+          category: "Cloud Architecture & DevOps FinOps",
+          desc: "Full Terraform IaC deploying a resilient multi-AZ Amazon EKS cluster in an isolated VPC. Up to 70% cloud cost reduction leveraging AWS Spot Instances, automated autoscaling, and verified Kubernetes self-healing under stress workloads.",
+          stack: ["AWS EKS", "Terraform", "Kubernetes", "AWS VPC", "EC2 Spot", "Auto Scaling", "FinOps"],
+          badge: "Cloud & FinOps",
+          highlights: "-70% Cloud Costs · Terraform IaC · Kubernetes Self-Healing",
+          href: "#contact",
         },
         {
-          year: "2021",
-          name: "segundo.com",
-          href: "https://segundo.com",
-          category: "E-commerce API integration",
-          desc: "Implementation of the Amazon Selling Partner API (SP-API) to manage around ten online stores.",
-          stack: ["Amazon SP-API", "E-commerce", "Multi-store"],
+          name: "Real-Time Big Data Telemetry",
+          category: "Big Data & Streaming Analytics",
+          desc: "Lambda architecture for real-time electrical grid telemetry. Continuous multi-source Kafka ingestion under Docker, hybrid TimescaleDB and Medallion Lakehouse storage (Delta Lake ACID, Parquet), distributed PySpark ETL, and Grafana IaC.",
+          stack: ["Apache Kafka", "Apache Spark", "PySpark", "Delta Lake", "TimescaleDB", "Grafana", "Docker"],
+          badge: "Big Data & Streaming",
+          highlights: "Lambda Architecture · Kafka Ingestion · Delta Lake ACID",
+          href: "#contact",
+        },
+        {
+          name: "Process Mining & Flow Optimization",
+          category: "Process Mining & Business Intelligence",
+          desc: "Logistics process discovery and bottleneck identification using Process Mining (Python pm4py, Inductive Miner, Petri Nets). Interactive Power BI executive dashboards (DAX, Morocco geospatial, Lead Time simulation) and agile Trello PMO.",
+          stack: ["Python pm4py", "Power BI", "DAX", "Process Mining", "Petri Nets", "Trello PMO"],
+          badge: "Digital Transformation",
+          highlights: "Inductive Miner · Power BI Simulation · Geospatial Analytics",
+          href: "#contact",
+        },
+        {
+          name: "IT Risk Governance & AI Strategy",
+          category: "IT Governance & Risk Management",
+          desc: "Automated IT risk governance and AI compliance framework aligned with COBIT APO13. Automated incident remediation workflows via ClickUp, Zapier, and Slack, cloud risk simulation (S3), and regulatory compliance (CNDP, EU AI Act).",
+          stack: ["COBIT APO13", "ClickUp", "Zapier", "Slack API", "AWS S3", "AI Compliance", "Power BI"],
+          badge: "IT Governance",
+          highlights: "COBIT Framework · Automated Workflows · AI Sovereignty",
+          href: "#contact",
+        },
+        {
+          name: "Financial Analysis with Power BI",
+          category: "Business Intelligence & Finance",
+          desc: "Interactive dashboard for analyzing sales, revenue, profit margins, and operating costs for an automotive company, with regional and time-period filters. Financial data is simulated and generated with Python.",
+          stack: ["Power BI", "Python", "SQL Server", "MySQL"],
+          badge: "Financial Analysis",
+          highlights: "Financial KPIs · Regional analysis · Simulated data",
+          href: "#contact",
         },
       ],
-      ctaTitle: "Got a project in mind?",
-      ctaDesc: "Educational platform, website or API integration: let's talk.",
+      ctaTitle: "Have an architecture or digital transformation project?",
+      ctaDesc:
+        "Artificial Intelligence, Big Data, Cloud Kubernetes, or IT Governance: let's discuss your strategic goals.",
       ctaBtn: "DISCUSS MY PROJECT →",
     },
     diagnostic: {
-      tag: "Open-Access Didactic Engine",
-      titleStart: "Evaluate Your Foundations in",
-      titleHighlight: "Mathematics",
-      desc: "This diagnostic evaluation identifies deep conceptual hurdles (contrapositives, logical conditionals, quantifiers, set relations) with step-by-step reasoning.",
-      levelLabel: "Academic Level",
-      emailLabel: "Email Address (Progress tracking & review)",
-      btnStart: "START DIAGNOSTIC TEST →",
-      sampleBadge: "Didactic Sample",
-      sampleTopic: "Formal Reasoning",
-      sampleQuestion:
-        "Let $A$ and $B$ be subsets of an ambient set $E$. Which proposition characterizes the subset relation $A \\subset B$ ?",
+      tag: "Scoping & Advisory",
+      titleStart: "Discuss your technology",
+      titleHighlight: "roadmap",
+      desc: "Get an initial assessment of your software architecture challenges, cloud migration plans, and pragmatic AI model integration tailored to your operations.",
+      levelLabel: "Intervention Type",
+      emailLabel: "Professional Email Address",
+      btnStart: "BOOK A STRATEGY CALL →",
+      needsBadge: "DISCOVER YOUR NEEDS",
+      objectiveTitle: "What is the goal of your project?",
+      interventions: [
+        {
+          id: "web-cloud",
+          label: "Web & Cloud Architecture (Angular, Node.js, Docker)",
+          topic: "Web & Cloud Architecture",
+          goals: [
+            { id: "scalable", label: "Design a scalable, secure web/cloud architecture" },
+            { id: "modernize", label: "Modernize applications with Angular, Node.js, and Docker" },
+            { id: "deploy", label: "Deploy reliable, automated cloud infrastructure" },
+          ],
+        },
+        {
+          id: "ai-llm",
+          label: "Artificial Intelligence & LLM Integration",
+          topic: "AI & LLMs",
+          goals: [
+            { id: "llms", label: "Integrate local or API-based LLMs" },
+            { id: "agents", label: "Automate business workflows with AI agents" },
+            { id: "sovereign", label: "Leverage my data with sovereign AI" },
+          ],
+        },
+        {
+          id: "systems-audit",
+          label: "Systems Audit & Optimization",
+          topic: "Systems Audit",
+          goals: [
+            { id: "performance", label: "Assess system performance and scalability" },
+            { id: "costs", label: "Reduce costs and optimize resource use" },
+            { id: "security", label: "Strengthen infrastructure security and reliability" },
+          ],
+        },
+        {
+          id: "strategic-advisory",
+          label: "Strategic Advisory & Support",
+          topic: "Strategic Advisory",
+          goals: [
+            { id: "roadmap", label: "Define a clear technology roadmap" },
+            { id: "choices", label: "Choose the right architectures and technologies" },
+            { id: "transformation", label: "Lead my organization's digital transformation" },
+          ],
+        },
+      ],
     },
     certs: {
       tag: "Accreditations & Badges",
       titleStart: "Professional Certifications &",
-      titleHighlight: "Credentials",
+      titleHighlight: "Training",
       subtitle:
-        "Official credentials across mathematics, pedagogy, and software development.",
-      c1Org: "Cisco Networking Academy",
-      c1Title: "Python Essentials 1 & Programming",
-      c1Desc:
-        "Algorithm design, OOP principles, data structures, and certified software implementation.",
-      c2Org: "Ministry of National Education / CRMEF",
-      c2Title: "Pedagogical Qualification Certificate (CRMEF)",
+        "Completed certificates and ongoing training in Python, Deep Learning, Generative AI, and Excel.",
+      c1Org: "University of Michigan · Coursera",
+      c1Title: "Python for Everybody Specialization",
+      c1Desc: "Completed specialization in Python programming.",
+      c1Foot: "Certificate earned · September 5, 2024",
+      c2Org: "DeepLearning.AI",
+      c2Title: "Machine Learning Specialization",
       c2Desc:
-        "Formal credential in secondary mathematics didactics, curriculum design, and assessment.",
-      c3Org: "Faculty of Sciences",
-      c3Title: "Bachelor's Degree in Maths & Computer Science",
-      c3Desc:
-        "Foundations in real analysis, abstract algebra, discrete algorithms, and formal logic.",
-      c4Org: "AI & Data Science Track",
-      c4Title: "Applied Machine Learning & Local LLMs",
-      c4Desc:
-        "Integration of on-device neural language models for automated didactic analytics.",
-    },
-    testimonials: {
-      tag: "Proof Through Results",
-      titleStart: "Student & Partner",
-      titleHighlight: "Testimonials",
-      tabEdu: "Students & Parents",
-      tabTech: "Partners & Tech",
-      edu1Quote:
-        "Unlike conventional classes that demand rote learning, Mohamed helped my son structure genuine mathematical proofs. His scores consistently reached 16+/20.",
-      edu1Author: "Mrs. Alami — Parent (Sciences Maths Track)",
-      edu2Quote:
-        "The interactive tests and detailed explanations showed me exactly where my deductions were failing. Invaluable preparation for high school exams.",
-      edu2Author: "Yassine B. — High School Candidate",
-      tech1Quote:
-        "An uncommon blend of mathematical rigor and modern Next.js/MariaDB architecture. The resulting QCM engine is clean, fast, and remarkably robust.",
-      tech1Author: "Lead Developer — Software Partner",
-      tech2Quote:
-        "Mohamed brings an analytical and precise mindset to algorithmic challenges and educational tools.",
-      tech2Author: "EdTech Product Director",
+        "Machine learning program covering supervised learning, advanced algorithms, and unsupervised learning.",
+      c2Foot: "Certificate earned · January 10, 2026",
+      c3Org: "DeepLearning.AI",
+      c3Title: "Generative AI with Large Language Models",
+      c3Desc: "Course on large language models and Transformer architecture.",
+      c3Foot: "In progress",
+      c4Org: "LinkedIn Learning",
+      c4Title: "Excel Essential Training (Microsoft 365)",
+      c4Desc: "Training in the essential features of Microsoft Excel.",
+      c4Foot: "Certificate earned · July 2024",
     },
     contact: {
       titleStart: "Let's discuss your next project or",
       titleHighlight: "goals",
       subtitle:
-        "Inquire about diagnostic math coaching, a proposal for your school, or a specialized software/AI project.",
+        "Inquire about architecture consulting, big data pipelines, on-premise AI deployments, or technical transformation leadership.",
       nameLabel: "Full Name",
       emailLabel: "Email Address",
-      natureLabel: "Inquiry Type",
-      opt1: "Math Coaching & Didactic Mentoring (High School)",
-      optSchool: "School / Institution Proposal",
-      opt2: "Software Engineering & EdTech Web Projects",
-      opt3: "Data Systems & AI Consultation",
-      opt4: "Other Inquiries",
-      detailsLabel: "Details",
+      natureLabel: "Area of Expertise",
+      detailsPlaceholder:
+        "Briefly describe your context, technical challenges, or timeline...",
+      opt1: "Data Analytics, Big Data & Decision Support",
+      opt2: "Sovereign AI (On-Premise) & Automation",
+      opt3: "Cloud Engineering, DevOps & FinOps",
+      opt4: "Full-Stack, Mobile & IoT Development",
+      opt5: "IT Governance, PMO & Digital Transformation",
+      optOther: "Other inquiry or advisory",
+      detailsLabel: "Details regarding your technical requirements...",
       btnSend: "SEND INQUIRY →",
       postureTitle: "Professional Ethos",
       postureDesc:
-        "Grounded in intellectual rigor, clear educational benchmarks, and verifiable academic outcomes.",
-      loc: "📍 Morocco • In-person and online nationwide",
-      status:
-        "💼 Math Coach & Software Engineer • MSc candidate, AI & Cybersecurity",
+        "Rigorous engineering focused on tangible business impact, data sovereignty, and technical excellence.",
+      loc: "Morocco & Global",
+      status: "Digital Solutions Architect & AI Consultant • Distributed Systems, Cloud & AI",
+      responseTime: "Response within 24 business hours",
       networks: "Networks & Profiles",
-      copy: "Mohamed Haddouche • Mathematical Didactics & Software Solutions.",
+      copy: "Oussama Haddouche • Digital Solutions & AI Consulting.",
     },
   },
 };
@@ -911,53 +1422,86 @@ const LEVELS = [
   { value: "3AC", label: "3ème Année Collégiale (3AC)" },
 ];
 
-const PILLAR_LINKS = ["#coaching", "#computing", "#projects", "#diagnostic"];
+const PILLAR_LINKS = ["#services", "#computing", "#projects", "#about"];
 
 const CERT_STYLES = [
   {
     badge: "PY",
-    chip: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400",
-    foot: "Verified Credential",
+    chip: "bg-[#eff6ff] border-[#bfdbfe] text-[#1d4ed8] dark:bg-[#3b82f6]/10 dark:border-[#60a5fa]/30 dark:text-[#93c5fd]",
   },
   {
-    badge: "Σ",
-    chip: "bg-orange-500/10 border-orange-500/30 text-brand-orange",
-    foot: "National Certificate",
-  },
-  {
-    badge: "BS",
-    chip: "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400",
-    foot: "Academic Degree",
+    badge: "DL",
+    chip: "bg-red-50 border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-400/30 dark:text-red-300",
   },
   {
     badge: "AI",
-    chip: "bg-red-500/10 border-red-500/30 text-brand-red",
-    foot: "Applied Specialization",
+    chip: "bg-[#fff7ed] border-[#fed7aa] text-[#c2410c] dark:bg-[#f97316]/10 dark:border-[#fb923c]/30 dark:text-[#fdba74]",
+  },
+  {
+    badge: "Σ",
+    chip: "bg-green-50 border-green-200 text-green-700 dark:bg-green-500/10 dark:border-green-400/30 dark:text-green-300",
   },
 ];
 
 const PATH_STYLES = [
-  "bg-blue-500/10 border-blue-500/30 text-blue-300",
-  "bg-orange-500/10 border-orange-500/30 text-orange-300",
-  "bg-emerald-500/10 border-emerald-500/30 text-emerald-300",
-  "bg-red-500/10 border-red-500/30 text-red-300",
-  "bg-purple-500/10 border-purple-500/30 text-purple-300",
-  "bg-amber-500/10 border-amber-500/30 text-amber-300",
+  "bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-500/10 dark:border-blue-500/30 dark:text-blue-300",
+  "bg-orange-50 border-orange-200 text-orange-800 dark:bg-orange-500/10 dark:border-orange-500/30 dark:text-orange-300",
+  "bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-500/10 dark:border-blue-500/30 dark:text-blue-300",
+  "bg-orange-50 border-orange-200 text-orange-800 dark:bg-orange-500/10 dark:border-orange-500/30 dark:text-orange-300",
+  "bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-500/10 dark:border-blue-500/30 dark:text-blue-300",
+  "bg-orange-50 border-orange-200 text-orange-800 dark:bg-orange-500/10 dark:border-orange-500/30 dark:text-orange-300",
 ];
 
-const TERMINAL_LINES: { text: string; color: string }[] = [
-  { text: ">>> a, b = True, False", color: "text-slate-200" },
-  { text: ">>> a and not b", color: "text-slate-200" },
-  { text: "True", color: "text-emerald-400" },
-  { text: ">>> bin(42)", color: "text-slate-200" },
-  { text: "'0b101010'", color: "text-orange-300" },
-  {
-    text: ">>> graph = {'A': ['B', 'C'], 'B': ['D']}",
-    color: "text-slate-200",
-  },
-  { text: ">>> len(graph)", color: "text-slate-200" },
-  { text: "2", color: "text-emerald-400" },
-];
+const TERMINAL_LINES: Record<"FR" | "EN", { text: string; color: string }[]> = {
+  FR: [
+    { text: ">>> from profil import Oussama", color: "text-violet-300" },
+    {
+      text: '>>> moi = Oussama(role="Architecte Solutions & IA")',
+      color: "text-violet-300",
+    },
+    { text: "", color: "text-slate-200" },
+    {
+      text: '>>> moi.creer_solution(contexte="Transformation Digitale")',
+      color: "text-violet-300",
+    },
+    {
+      text: "[En cours] Conception de l'architecture hybride...",
+      color: "text-slate-200",
+    },
+    {
+      text: "[En cours] Déploiement d'architectures IA (Cloud & Local)...",
+      color: "text-slate-200",
+    },
+    {
+      text: "✅ Résultat : 'Système performant et prêt pour la production.'",
+      color: "text-lime-400",
+    },
+  ],
+  EN: [
+    { text: ">>> from profile import Oussama", color: "text-violet-300" },
+    {
+      text: '>>> me = Oussama(role="Solutions Architect & AI")',
+      color: "text-violet-300",
+    },
+    { text: "", color: "text-slate-200" },
+    {
+      text: '>>> me.create_solution(context="Digital Transformation")',
+      color: "text-violet-300",
+    },
+    {
+      text: "[In progress] Designing the hybrid architecture...",
+      color: "text-slate-200",
+    },
+    {
+      text: "[In progress] Deploying AI architectures (Cloud & Local)...",
+      color: "text-slate-200",
+    },
+    {
+      text: "✅ Result: 'High-performing system, ready for production.'",
+      color: "text-lime-400",
+    },
+  ],
+};
 
 export default function ProfessionalLandingPage() {
   const router = useRouter();
@@ -965,14 +1509,53 @@ export default function ProfessionalLandingPage() {
   // 👉 On consomme la langue globale partagée avec le Header
   const { lang } = useLanguage();
 
-  const [activeTab, setActiveTab] = useState<"education" | "tech">("education");
-  const [coachingTab, setCoachingTab] = useState<"families" | "schools">(
-    "families",
-  );
   const [qcmEmail, setQcmEmail] = useState("");
-  const [qcmLevel, setQcmLevel] = useState("Tronc commun");
+  const [interventionId, setInterventionId] = useState("web-cloud");
+  const [goalId, setGoalId] = useState("scalable");
+  const [activeProjectModal, setActiveProjectModal] = useState<
+    | "speech2form"
+    | "bigData"
+    | "cloud"
+    | "processMining"
+    | "governance"
+    | "financialAnalysis"
+    | null
+  >(null);
+  const projectDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = projectDialogRef.current;
+    if (!dialog) return;
+
+    if (activeProjectModal && !dialog.open) {
+      dialog.showModal();
+    } else if (!activeProjectModal && dialog.open) {
+      dialog.close();
+    }
+  }, [activeProjectModal]);
 
   const t = content[lang];
+  const projectDetails =
+    activeProjectModal === "speech2form"
+      ? t.projects.speech2formDetails
+      : activeProjectModal === "bigData"
+        ? t.projects.bigDataDetails
+        : activeProjectModal === "cloud"
+          ? t.projects.cloudDetails
+          : activeProjectModal === "processMining"
+            ? t.projects.processMiningDetails
+            : activeProjectModal === "governance"
+              ? t.projects.governanceDetails
+              : activeProjectModal === "financialAnalysis"
+                ? t.projects.financialAnalysisDetails
+                : null;
+  const selectedIntervention =
+    t.diagnostic.interventions.find(
+      (intervention) => intervention.id === interventionId,
+    ) ?? t.diagnostic.interventions[0];
+  const selectedGoal =
+    selectedIntervention.goals.find((goal) => goal.id === goalId) ??
+    selectedIntervention.goals[0];
 
   // Formulaire de contact
   const [contactForm, setContactForm] = useState({
@@ -981,6 +1564,20 @@ export default function ProfessionalLandingPage() {
     category: t.contact.opt1,
     message: "",
   });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const message = params.get("message");
+    if (!message) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      setContactForm((current) => ({
+        ...current,
+        category: t.contact.optOther,
+        message,
+      }));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [t.contact.optOther]);
   const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactStatus, setContactStatus] = useState<{
     type: "success" | "error" | null;
@@ -999,8 +1596,8 @@ export default function ProfessionalLandingPage() {
         type: "success",
         text:
           lang === "FR"
-            ? "Demande transmise avec succès ! Mohamed vous recontactera rapidement."
-            : "Your inquiry has been successfully sent! Mohamed will get back to you shortly.",
+            ? "Demande transmise avec succès ! Oussama vous recontactera rapidement."
+            : "Your inquiry has been successfully sent! Oussama will get back to you shortly.",
       });
       setContactForm({
         fullName: "",
@@ -1025,6 +1622,7 @@ export default function ProfessionalLandingPage() {
     org: certsText[`c${n}Org`],
     title: certsText[`c${n}Title`],
     desc: certsText[`c${n}Desc`],
+    foot: certsText[`c${n}Foot`],
     ...CERT_STYLES[i],
   }));
 
@@ -1035,80 +1633,49 @@ export default function ProfessionalLandingPage() {
     desc: metricsText[`m${n}Desc`],
   }));
 
-  const testimonials =
-    activeTab === "education"
-      ? [
-          {
-            stars: "1Bac SM Track",
-            quote: t.testimonials.edu1Quote,
-            author: t.testimonials.edu1Author,
-          },
-          {
-            stars: "Exam Diagnostic",
-            quote: t.testimonials.edu2Quote,
-            author: t.testimonials.edu2Author,
-          },
-        ]
-      : [
-          {
-            stars: "EdTech Architecture",
-            quote: t.testimonials.tech1Quote,
-            author: t.testimonials.tech1Author,
-          },
-          {
-            stars: "Applied Intelligence",
-            quote: t.testimonials.tech2Quote,
-            author: t.testimonials.tech2Author,
-          },
-        ];
-
-  const audience = t.coaching[coachingTab];
-
   return (
-    <div className="min-h-screen bg-background text-ink flex flex-col justify-between selection:bg-brand-red selection:text-white antialiased font-sans">
+    <div className="min-h-screen bg-transparent text-ink flex flex-col justify-between selection:bg-brand-red selection:text-white antialiased font-sans">
       {/* ========================= HERO ========================= */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-[480px] opacity-60 dark:opacity-40"
-          style={{
-            background:
-              "radial-gradient(60% 60% at 50% 0%, rgba(242,92,39,0.18), transparent 70%), radial-gradient(40% 40% at 85% 10%, rgba(229,23,47,0.14), transparent 70%)",
-          }}
-        />
-        <div className="relative py-20 sm:py-28 px-4 max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-red/10 border border-brand-red/30 text-brand-red font-bold text-xs uppercase tracking-wider mb-6">
+      <section className="relative order-1 flex min-h-[calc(100svh-6rem)] items-center overflow-hidden bg-transparent text-ink">
+        <div aria-hidden className="np-hero-glow pointer-events-none absolute inset-0" />
+        <div className="relative w-full py-10 sm:py-12 px-4 max-w-5xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-100/70 dark:bg-white/[0.04] border border-violet-200 dark:border-white/10 text-violet-800 dark:text-violet-300 font-semibold text-[10px] uppercase tracking-wide mb-3">
             {t.hero.tag}
           </div>
 
-          <h1 className="text-4xl sm:text-6xl font-black text-ink tracking-tight leading-[1.08]">
+          <h1 className="max-w-3xl mx-auto text-3xl sm:text-4xl lg:text-[42px] font-black text-ink tracking-tight leading-[1.08]">
             {t.hero.titleStart}{" "}
-            <span className="np-highlight">{t.hero.titleHighlight}</span>
+            <span className="bg-gradient-to-r from-violet-700 to-fuchsia-700 dark:from-violet-400 dark:to-fuchsia-400 bg-clip-text text-transparent">
+              {t.hero.titleHighlight}
+            </span>
             {t.hero.titleEnd}
           </h1>
 
-          <p className="mt-6 text-base sm:text-xl text-muted max-w-3xl mx-auto leading-relaxed">
+          <p className="mt-4 text-xs sm:text-sm text-muted max-w-xl mx-auto leading-relaxed">
             {t.hero.desc}
           </p>
 
-          <div className="mt-10 max-w-2xl mx-auto flex flex-col sm:flex-row items-center gap-3 p-2.5 np-card">
-            <div className="flex-1 px-4 py-2 text-left w-full">
-              <span className="block text-[11px] font-black uppercase text-brand-red">
+          <div className="mt-6 max-w-[390px] mx-auto flex flex-col sm:flex-row items-center gap-2 p-2 rounded-xl border border-violet-500/30 dark:border-violet-500/40 bg-white/70 dark:bg-white/[0.04] backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.22)]">
+            <div className="flex-1 px-2 py-1 text-left w-full">
+              <span className="block text-[9px] font-black uppercase text-violet-700 dark:text-violet-300">
                 {t.hero.badgeTitle}
               </span>
-              <span className="text-xs sm:text-sm font-bold text-ink">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-ink">
                 {t.hero.badgeDesc}
               </span>
             </div>
-            <Link href="/qcm" className="np-btn-primary w-full sm:w-auto">
+            <Link
+              href="/#contact"
+              className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-[10px] font-black uppercase tracking-wide text-white shadow-[0_6px_20px_rgba(168,85,247,0.32)] transition hover:brightness-110"
+            >
               {t.hero.ctaPrimary}
             </Link>
           </div>
 
           <div className="mt-4">
             <Link
-              href="#coaching"
-              className="text-xs font-bold text-muted hover:text-brand-red transition underline underline-offset-4"
+              href="/#services"
+              className="text-[10px] font-bold text-ink hover:text-violet-300 transition underline underline-offset-4"
             >
               {t.hero.ctaSecondary}
             </Link>
@@ -1118,8 +1685,8 @@ export default function ProfessionalLandingPage() {
 
       {/* ========================= METRICS ========================= */}
       <section
-        id="parcours"
-        className="py-20 bg-band text-white border-y-4 border-brand-red"
+        id="about"
+        className="order-7 py-20 bg-band text-ink border-y-4 border-brand-red"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-14">
@@ -1130,7 +1697,7 @@ export default function ProfessionalLandingPage() {
               </span>
               .
             </h2>
-            <p className="text-slate-400 text-xs sm:text-sm mt-3 leading-relaxed">
+            <p className="text-muted text-xs sm:text-sm mt-3 leading-relaxed">
               {t.metrics.subtitle}
             </p>
           </div>
@@ -1139,15 +1706,15 @@ export default function ProfessionalLandingPage() {
             {metrics.map((m, i) => (
               <div
                 key={i}
-                className="bg-white/[0.04] p-8 rounded-2xl border border-white/10 hover:border-brand-red/60 transition"
+                className="bg-surface p-8 rounded-2xl border border-line hover:border-brand-red/60 transition"
               >
-                <span className="block text-4xl sm:text-5xl font-black bg-gradient-to-r from-brand-orange to-brand-red bg-clip-text text-transparent">
+                <span className="block text-2xl sm:text-3xl font-black bg-gradient-to-r from-brand-orange to-brand-red bg-clip-text text-transparent">
                   {m.val}
                 </span>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-200 mt-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink mt-2">
                   {m.label}
                 </p>
-                <p className="text-xs text-slate-400 mt-4 leading-relaxed">
+                <p className="text-xs text-muted mt-4 leading-relaxed">
                   {m.desc}
                 </p>
               </div>
@@ -1157,196 +1724,121 @@ export default function ProfessionalLandingPage() {
       </section>
 
       {/* ========================= EXPERTISE OVERVIEW ========================= */}
-      <section id="expertises" className="py-20 bg-surface2">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="np-eyebrow">{t.pillars.tag}</span>
-            <h2 className="text-3xl sm:text-4xl font-black text-ink">
-              {t.pillars.titleStart}{" "}
-              <span className="np-highlight">{t.pillars.titleHighlight}</span>.
-            </h2>
-            <p className="mt-3 text-muted text-sm font-medium">
-              {t.pillars.subtitle}
-            </p>
-          </div>
+     
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {t.pillars.cards.map((card, idx) => (
-              <Link
-                key={idx}
-                href={PILLAR_LINKS[idx]}
-                className="np-card np-card-hover p-8 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-orange to-brand-red text-white flex items-center justify-center font-black text-sm mb-5">
-                    {card.num}
-                  </div>
-                  <h3 className="text-base font-black text-ink leading-snug">
-                    {card.title}
-                  </h3>
-                  <p className="mt-3 text-xs leading-relaxed text-muted">
-                    {card.desc}
-                  </p>
-                </div>
-                <span className="mt-6 text-[11px] font-black tracking-wider text-brand-orange uppercase">
-                  {card.tag} &rarr;
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ========================= MATH COACHING ========================= */}
-      <section id="coaching" className="py-20 w-full">
+      {/* ========================= SERVICES ========================= */}
+      <section id="services" className="order-3 py-20 w-full scroll-mt-20 relative bg-background">
+        <span id="coaching" className="absolute -top-20" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-3xl mx-auto">
-            <span className="np-eyebrow">{t.coaching.tag}</span>
+            <span className="np-eyebrow">{t.services.tag}</span>
             <h2 className="text-3xl sm:text-5xl font-black text-ink tracking-tight leading-[1.1]">
-              {t.coaching.titleStart}{" "}
-              <span className="np-highlight">{t.coaching.titleHighlight}</span>.
+              {t.services.titleStart}{"\u00a0"}
+              <span className="np-highlight">{t.services.titleHighlight}</span>
             </h2>
             <p className="mt-5 text-sm sm:text-base text-muted leading-relaxed">
-              {t.coaching.subtitle}
+              {t.services.subtitle}
             </p>
           </div>
 
-          <div className="mt-8 flex flex-col items-center gap-3">
-            <span className="text-[11px] font-black uppercase tracking-widest text-muted">
-              {t.coaching.levelsLabel}
-            </span>
-            <div className="flex flex-wrap justify-center gap-2">
-              {t.coaching.levels.map((lvl) => (
-                <span
-                  key={lvl}
-                  className="px-3.5 py-1.5 rounded-full bg-surface border border-line text-xs font-bold text-ink hover:border-brand-red transition"
-                >
-                  {lvl}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-16">
-            <h3 className="text-center text-xl font-black text-ink mb-10 flex items-center justify-center gap-3">
-              <span className="h-0.5 w-6 bg-brand-red rounded" />
-              {t.coaching.methodTitle}
-              <span className="h-0.5 w-6 bg-brand-red rounded" />
-            </h3>
-
-            <div className="relative">
+          {/* Grille des 5 cartes de services */}
+          <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 pt-3">
+            {t.services.cards.map((s) => (
               <div
-                aria-hidden
-                className="hidden lg:block absolute top-6 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-brand-orange to-brand-red opacity-40"
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                {t.coaching.steps.map((s) => (
-                  <div key={s.num} className="relative text-center">
-                    <div className="relative z-10 mx-auto w-12 h-12 rounded-full bg-gradient-to-br from-brand-orange to-brand-red text-white font-black flex items-center justify-center shadow-lg shadow-red-500/25 ring-4 ring-background">
+                key={s.id}
+                id={SERVICE_ANCHOR_IDS[s.id]}
+                className={`np-card np-card-hover relative p-7 sm:p-8 flex flex-col justify-between ${
+                  SERVICE_ANCHOR_IDS[s.id] ? "scroll-mt-28" : ""
+                } ${
+                  s.featured
+                    ? "border-brand-orange ring-1 ring-brand-orange/40 shadow-lg shadow-brand-orange/10"
+                    : ""
+                } ${
+                  s.id === "fullstack-mobile"
+                  ? "lg:col-span-2 lg:col-start-2"
+                    : s.id === "governance-pmo"
+                    ? "lg:col-span-2 lg:col-start-4"
+                      : "lg:col-span-2"
+                }`}
+              >
+                {s.featured && (
+                  <span className="absolute -top-3 left-6 px-3 py-0.5 rounded-full bg-gradient-to-r from-brand-orange to-brand-red text-white text-[10px] font-black uppercase tracking-wider shadow">
+                    {lang === "FR" ? "Haute Demande" : "Core Specialization"}
+                  </span>
+                )}
+
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-brand-orange/30 bg-brand-orange/10 text-brand-orange font-mono font-black text-xs">
                       {s.num}
-                    </div>
-                    <h4 className="mt-4 text-base font-black text-ink">
-                      {s.title}
-                    </h4>
-                    <p className="mt-2 text-xs text-muted leading-relaxed max-w-[16rem] mx-auto">
-                      {s.desc}
+                    </span>
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 dark:bg-orange-950/40 px-2.5 py-1 rounded-md">
+                      {s.badge}
+                    </span>
+                  </div>
+
+                  <h3 className="text-lg sm:text-xl font-black text-ink leading-snug tracking-tight">
+                    {s.title}
+                  </h3>
+
+                  {/* Accroche orientée client (Sous-titre) */}
+                  <div className="mt-4 p-3 rounded-xl bg-surface2 border-l-4 border-brand-red">
+                    <p className="text-xs sm:text-[13px] font-semibold text-ink italic leading-relaxed">
+                      {s.subtitle}
                     </p>
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
 
-          <div className="mt-20">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10">
-              <div>
-                <span className="np-eyebrow">{t.coaching.offersTitle}</span>
-                <p className="text-sm text-muted max-w-xl leading-relaxed">
-                  {audience.intro}
-                </p>
-              </div>
-
-              <div className="inline-flex rounded-xl bg-surface2 p-1 border border-line self-start md:self-auto">
-                {(
-                  [
-                    ["families", t.coaching.tabFamilies],
-                    ["schools", t.coaching.tabSchools],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setCoachingTab(key)}
-                    className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition ${
-                      coachingTab === key
-                        ? "bg-gradient-to-r from-brand-orange to-brand-red text-white shadow-sm"
-                        : "text-muted hover:text-ink"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div
-              className={`grid grid-cols-1 md:grid-cols-2 gap-6 pt-3 ${
-                audience.offers.length === 4
-                  ? "lg:grid-cols-4"
-                  : "lg:grid-cols-3"
-              }`}
-            >
-              {audience.offers.map((o) => (
-                <div
-                  key={o.title}
-                  className={`np-card np-card-hover relative p-7 flex flex-col ${
-                    o.featured
-                      ? "border-brand-red ring-1 ring-brand-red/40"
-                      : ""
-                  }`}
-                >
-                  {o.featured && (
-                    <span className="absolute -top-3 left-6 px-3 py-0.5 rounded-full bg-gradient-to-r from-brand-orange to-brand-red text-white text-[10px] font-black uppercase tracking-wider shadow">
-                      {t.coaching.featuredLabel}
+                  {/* Livrables & Cas d'usage concrets */}
+                  <div className="mt-5 space-y-2.5">
+                    <span className="text-[10px] font-mono font-black uppercase tracking-wider text-muted block">
+                      {t.services.deliverablesTitle}
                     </span>
-                  )}
-                  <span className="text-[10px] font-black uppercase tracking-widest text-brand-orange">
-                    {o.tag}
-                  </span>
-                  <h4 className="mt-2 text-lg font-black text-ink leading-snug">
-                    {o.title}
-                  </h4>
-                  <p className="mt-2 text-xs text-muted leading-relaxed">
-                    {o.desc}
-                  </p>
-                  <ul className="mt-5 space-y-2 flex-1">
-                    {o.bullets.map((b) => (
-                      <li
-                        key={b}
-                        className="flex gap-2 text-xs text-ink font-medium"
-                      >
-                        <span className="text-brand-red font-black">✓</span>
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
+                    <ul className="space-y-2">
+                      {s.deliverables.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-xs text-ink font-medium leading-relaxed"
+                        >
+                          <span className="text-brand-red font-black shrink-0 mt-0.5">
+                            ✓
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="pt-6 mt-6 border-t border-line flex flex-col">
                   <Link
-                    href={o.href}
+                    href="#contact"
                     className={
-                      o.featured
-                        ? "np-btn-primary mt-6 w-full"
-                        : "mt-6 w-full inline-flex items-center justify-center px-5 py-3 rounded-xl border-2 border-ink text-ink hover:bg-brand-red hover:border-brand-red hover:text-white text-xs font-black uppercase tracking-wider transition"
+                      s.featured
+                        ? "np-btn-primary w-full text-center"
+                        : "w-full inline-flex items-center justify-center px-5 py-3 rounded-xl border-2 border-ink text-ink hover:bg-brand-red hover:border-brand-red hover:text-white text-xs font-black uppercase tracking-wider transition"
                     }
                   >
-                    {o.cta}
+                    {s.cta} &rarr;
                   </Link>
+                  {s.id === "fullstack-mobile" && (
+                    <Link
+                      href="/blog/build-and-simulate"
+                      className="text-sm font-medium text-[#7c3aed] dark:text-[#a855f7] hover:underline inline-flex items-center gap-1.5 mt-auto pt-4"
+                    >
+                      {lang === "FR"
+                        ? "Tester le simulateur Build & Simulate"
+                        : "Try the Build & Simulate simulator"}{" "}
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
 
+          {/* Garanties & Engagements */}
           <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-4">
-            {t.coaching.assurance.map((a) => (
+            {t.services.assurance.map((a) => (
               <div
                 key={a.title}
                 className="flex items-start gap-3 p-5 rounded-2xl bg-surface2 border border-line"
@@ -1364,23 +1856,224 @@ export default function ProfessionalLandingPage() {
             ))}
           </div>
 
+          {/* Bloc d'appel à l'action Services */}
           <div className="mt-14 np-card border-t-4 border-t-brand-red p-8 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="max-w-xl">
               <h3 className="text-2xl font-black text-ink tracking-tight">
-                {t.coaching.ctaTitle}
+                {t.services.ctaTitle}
               </h3>
               <p className="mt-2 text-sm text-muted leading-relaxed">
-                {t.coaching.ctaDesc}
+                {t.services.ctaDesc}
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-              <Link href="/qcm" className="np-btn-primary">
-                {t.coaching.ctaPrimary}
+              <Link href="/#contact" className="np-btn-primary">
+                {t.services.ctaPrimary}
               </Link>
-              <Link href="#contact" className="np-btn-blue">
-                {t.coaching.ctaSecondary}
+              <Link
+                href="/#contact"
+                className="inline-flex items-center justify-center rounded-xl border-2 border-brand-orange bg-transparent px-7 py-3.5 text-xs font-black uppercase tracking-widest text-brand-orange transition hover:bg-brand-orange hover:text-white"
+              >
+                {t.services.ctaSecondary}
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================= PARCOURS & CHRONOLOGIE ========================= */}
+      <section
+        id="parcours"
+        className="order-8 py-24 w-full scroll-mt-20 relative bg-surface border-t border-line overflow-hidden"
+      >
+        {/* Subtle decorative glow in background */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-brand-orange/10 via-brand-red/5 to-transparent blur-3xl opacity-60"
+        />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
+          {/* En-tête de section */}
+          <div className="text-center max-w-3xl mx-auto">
+            <span className="np-eyebrow">{t.parcours.tag}</span>
+            <h2 className="text-3xl sm:text-5xl font-black text-ink tracking-tight leading-[1.15]">
+              {t.parcours.titleStart}{" "}
+              <span className="np-highlight">{t.parcours.titleHighlight}</span>
+            </h2>
+            <p className="mt-5 text-sm sm:text-base text-muted leading-relaxed">
+              {t.parcours.subtitle}
+            </p>
+          </div>
+
+          {/* Métriques clés de synthèse du parcours */}
+          <div className="mt-12 max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-4 rounded-2xl bg-surface2 border border-line text-center flex flex-col items-center justify-center">
+              <span className="font-mono text-xl sm:text-2xl font-black bg-gradient-to-r from-brand-orange to-brand-red bg-clip-text text-transparent">
+                {t.parcours.stat1Val}
+              </span>
+              <span className="text-[11px] font-bold text-muted uppercase tracking-wider mt-1">
+                {t.parcours.stat1Label}
+              </span>
+            </div>
+            <div className="p-4 rounded-2xl bg-surface2 border border-line text-center flex flex-col items-center justify-center">
+              <span className="font-mono text-xl sm:text-2xl font-black text-brand-blue">
+                {t.parcours.stat2Val}
+              </span>
+              <span className="text-[11px] font-bold text-muted uppercase tracking-wider mt-1">
+                {t.parcours.stat2Label}
+              </span>
+            </div>
+            <div className="p-4 rounded-2xl bg-surface2 border border-line text-center flex flex-col items-center justify-center">
+              <span className="font-mono text-xl sm:text-2xl font-black text-ink">
+                {t.parcours.stat3Val}
+              </span>
+              <span className="text-[11px] font-bold text-muted uppercase tracking-wider mt-1">
+                {t.parcours.stat3Label}
+              </span>
+            </div>
+          </div>
+
+          {/* Dessin Chronologie Dynamique */}
+          <div className="mt-16 relative">
+            {/* Ligne de vie centrale lumineuse */}
+            <div
+              aria-hidden
+              className="absolute left-6 md:left-1/2 top-4 bottom-8 -translate-x-1/2 w-1 rounded-full bg-gradient-to-b from-brand-orange via-brand-red to-blue-600 shadow-[0_0_15px_rgba(242,92,39,0.35)]"
+            />
+
+            <div className="space-y-12 md:space-y-16">
+              {t.parcours.steps.map((step, idx) => {
+                const isEven = idx % 2 === 0;
+                const alignTextLeft =
+                  isEven || step.year === "2024" || step.isCurrent;
+                return (
+                  <div
+                    key={step.year}
+                    className={`relative flex flex-col md:flex-row items-start ${
+                      isEven ? "md:flex-row-reverse" : ""
+                    } gap-8 md:gap-0`}
+                  >
+                    {/* Carte de jalon */}
+                    <div
+                      className={`w-full md:w-1/2 pl-14 md:pl-0 ${
+                        isEven ? "md:pl-12" : "md:pr-12"
+                      } ${alignTextLeft ? "text-left" : "md:text-right"}`}
+                    >
+                      <div
+                        className={`np-card np-card-hover relative p-7 sm:p-8 border ${
+                          step.isCurrent
+                            ? "border-brand-red ring-2 ring-brand-red/30 shadow-xl shadow-blue-500/10"
+                            : "border-line"
+                        }`}
+                      >
+                        {/* Indicateur pulsant d'étape actuelle pour le Doctorat */}
+                        {step.isCurrent && (
+                          <div
+                            className={`absolute -top-3.5 ${
+                              isEven
+                                ? "left-6"
+                                : "left-6 md:left-auto md:right-6"
+                            } flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-brand-red text-white text-[10px] font-black uppercase tracking-wider shadow-md`}
+                          >
+                            <span className="relative flex h-2 w-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-red opacity-75" />
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-red" />
+                            </span>
+                            <span>
+                              {lang === "FR"
+                                ? "Étape Actuelle • Recherche Doctorale"
+                                : "Current Milestone • Active PhD"}
+                            </span>
+                          </div>
+                        )}
+
+                        {/* En-tête de carte */}
+                        <div
+                          className={`flex items-center gap-2 mb-3 flex-wrap ${
+                            alignTextLeft
+                              ? "justify-start"
+                              : "justify-start md:justify-end"
+                          }`}
+                        >
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 px-2.5 py-1 rounded-md">
+                            {step.badge}
+                          </span>
+                          <span className="text-[11px] font-mono font-semibold text-muted">
+                            {step.period}
+                          </span>
+                        </div>
+
+                        {/* Titre & Diplôme */}
+                        <h3 className="text-lg sm:text-xl font-black text-ink leading-snug">
+                          {step.title}
+                        </h3>
+
+                        {/* Établissement / Cadre */}
+                        <p className="mt-1 text-xs font-bold text-brand-blue uppercase tracking-wider">
+                          {step.institution}
+                        </p>
+
+                        {/* Description */}
+                        <p className="mt-4 text-xs sm:text-sm text-muted leading-relaxed">
+                          {step.desc}
+                        </p>
+
+                        {/* Badges de compétences */}
+                        <div
+                          className={`mt-5 pt-4 border-t border-line flex flex-wrap gap-1.5 ${
+                            alignTextLeft
+                              ? "justify-start"
+                              : "justify-start md:justify-end"
+                          }`}
+                        >
+                          {step.tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-surface2 text-ink border border-line"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Point d'ancrage central avec l'année */}
+                    <div className="absolute left-6 md:left-1/2 -translate-x-1/2 top-6 z-10 inline-flex items-center justify-center">
+                      <div
+                        className={`relative z-10 w-auto min-w-[3.5rem] px-3.5 py-1.5 inline-flex items-center justify-center whitespace-nowrap text-center leading-none rounded-xl font-mono font-bold text-xs shadow-lg transition-transform hover:scale-110 ${
+                          step.isCurrent
+                            ? "bg-gradient-to-br from-[#7c3aed] to-[#d946ef] text-white ring-4 ring-purple-500/25"
+                            : "min-h-12 bg-surface text-ink border-2 border-brand-orange shadow-brand-orange/20"
+                        }`}
+                      >
+                        {step.year.replace(" →", "")}
+                      </div>
+                    </div>
+
+                    {/* Espace miroir pour équilibrer la grille sur desktop */}
+                    <div className="hidden md:block w-1/2" />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Call to action de bas de section */}
+          <div className="mt-16 text-center flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              href={`/cv?lang=${lang.toLowerCase()}`}
+              className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 rounded-xl border-2 border-ink text-ink hover:bg-brand-red hover:border-brand-red hover:text-white text-xs font-black uppercase tracking-wider transition shadow-sm"
+            >
+              <FileText aria-hidden="true" size={16} strokeWidth={2.25} className="mr-2 shrink-0" />
+              {t.parcours.cvButton}
+            </Link>
+            <Link
+              href="/#contact"
+              className="w-full sm:w-auto np-btn-primary"
+            >
+              {lang === "FR" ? "Échanger sur un projet →" : "Discuss a project →"}
+            </Link>
           </div>
         </div>
       </section>
@@ -1388,14 +2081,14 @@ export default function ProfessionalLandingPage() {
       {/* ========================= COMPUTING SCIENCES ========================= */}
       <section
         id="computing"
-        className="relative overflow-hidden py-20 bg-band text-white border-y-4 border-brand-red"
+        className="order-4 relative overflow-hidden py-20 bg-band text-ink border-y-4 border-brand-red"
       >
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-50"
           style={{
             background:
-              "radial-gradient(45% 50% at 12% 0%, rgba(242,92,39,0.18), transparent 70%), radial-gradient(40% 45% at 92% 100%, rgba(229,23,47,0.16), transparent 70%)",
+              "radial-gradient(45% 50% at 12% 0%, rgba(168,85,247,0.12), transparent 70%), radial-gradient(40% 45% at 92% 100%, rgba(217,70,239,0.1), transparent 70%)",
           }}
         />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
@@ -1406,9 +2099,8 @@ export default function ProfessionalLandingPage() {
               <span className="text-brand-orange">
                 {t.computing.titleHighlight}
               </span>
-              .
             </h2>
-            <p className="mt-5 text-sm sm:text-base text-slate-400 leading-relaxed">
+            <p className="mt-5 text-sm sm:text-base text-muted leading-relaxed">
               {t.computing.subtitle}
             </p>
           </div>
@@ -1422,21 +2114,18 @@ export default function ProfessionalLandingPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {t.computing.paths.map((p, i) => (
                   <div
-                    key={p.code}
-                    className="bg-white/[0.04] p-6 rounded-2xl border border-white/10 hover:border-brand-red/60 hover:-translate-y-1 transition-all"
+                    key={p.badge}
+                    className="bg-surface dark:bg-white/[0.04] p-6 rounded-2xl border border-line hover:border-brand-red/60 hover:-translate-y-1 transition-all"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center">
                       <span
-                        className={`h-10 min-w-10 px-2 rounded-xl border flex items-center justify-center font-mono font-black text-xs ${PATH_STYLES[i]}`}
+                        className={`min-h-12 max-w-full px-3 rounded-xl border flex items-center justify-center font-mono font-bold text-sm leading-tight ${PATH_STYLES[i]}`}
                       >
-                        {p.code}
-                      </span>
-                      <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
-                        {p.level}
+                        {p.badge}
                       </span>
                     </div>
                     <h4 className="mt-4 text-sm font-black">{p.title}</h4>
-                    <p className="mt-2 text-xs text-slate-400 leading-relaxed">
+                    <p className="mt-2 text-xs text-muted leading-relaxed">
                       {p.desc}
                     </p>
                   </div>
@@ -1445,17 +2134,17 @@ export default function ProfessionalLandingPage() {
             </div>
 
             <div className="lg:col-span-5 flex flex-col gap-6">
-              <div className="rounded-2xl border border-white/10 bg-black/50 overflow-hidden shadow-2xl">
+              <div className="rounded-2xl border border-slate-700 bg-slate-950 overflow-hidden shadow-2xl">
                 <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/[0.03]">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                  <span className="ml-3 text-[11px] font-mono text-slate-400">
+                  <span className="ml-3 text-xs font-mono text-slate-300">
                     {t.computing.terminalTitle}
                   </span>
                 </div>
-                <pre className="!bg-transparent !border-0 !rounded-none !p-5 text-[12px] leading-6 font-mono overflow-x-auto">
-                  {TERMINAL_LINES.map((l, i) => (
+                <pre className="!bg-transparent !border-0 !rounded-none !p-6 text-sm leading-7 font-mono whitespace-pre-wrap break-words">
+                  {TERMINAL_LINES[lang].map((l, i) => (
                     <div key={i} className={l.color}>
                       {l.text}
                     </div>
@@ -1470,88 +2159,17 @@ export default function ProfessionalLandingPage() {
                 <h4 className="mt-4 text-lg font-black leading-snug">
                   {t.computing.edgeTitle}
                 </h4>
-                <p className="mt-2 text-xs text-slate-300 leading-relaxed">
+                <p className="mt-2 text-xs text-muted leading-relaxed">
                   {t.computing.edgeDesc}
                 </p>
               </div>
             </div>
           </div>
-
-          <div className="mt-16">
-            <h3 className="text-center text-xl font-black mb-8 flex items-center justify-center gap-3">
-              <span className="h-0.5 w-6 bg-brand-red rounded" />
-              {t.computing.ladderTitle}
-              <span className="h-0.5 w-6 bg-brand-red rounded" />
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-              {t.computing.ladder.map((s, i) => (
-                <div
-                  key={s.level}
-                  className="relative bg-white/[0.04] p-6 rounded-2xl border border-white/10"
-                >
-                  <span className="text-[10px] font-mono font-black uppercase tracking-widest text-brand-orange">
-                    {s.level}
-                  </span>
-                  <h4 className="mt-2 text-xl font-black bg-gradient-to-r from-brand-orange to-brand-red bg-clip-text text-transparent">
-                    {s.title}
-                  </h4>
-                  <p className="mt-2 text-xs text-slate-400 leading-relaxed">
-                    {s.desc}
-                  </p>
-                  <div className="mt-5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-brand-orange to-brand-red"
-                      style={{ width: `${((i + 1) / 3) * 100}%` }}
-                    />
-                  </div>
-                  {i < 2 && (
-                    <span
-                      aria-hidden
-                      className="hidden md:flex absolute top-1/2 -right-3.5 z-10 h-7 w-7 items-center justify-center rounded-full bg-brand-red text-white text-xs font-black"
-                    >
-                      →
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-14 rounded-3xl border border-white/10 bg-gradient-to-r from-brand-orange/10 to-brand-red/10 p-8 sm:p-10 flex flex-col lg:flex-row gap-8 lg:items-center justify-between">
-            <div className="max-w-xl">
-              <span className="np-eyebrow">{t.computing.schoolTitle}</span>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                {t.computing.schoolDesc}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {t.computing.schoolItems.map((item) => (
-                  <span
-                    key={item}
-                    className="px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-bold text-slate-200"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <Link href="#contact" className="np-btn-primary shrink-0">
-              {t.computing.schoolCta} →
-            </Link>
-          </div>
-
-          <div className="mt-12 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="#contact" className="np-btn-primary">
-              {t.computing.ctaPrimary}
-            </Link>
-            <Link href="/qcm" className="np-btn-blue">
-              {t.computing.ctaSecondary}
-            </Link>
-          </div>
         </div>
       </section>
 
       {/* ========================= PROJECTS ========================= */}
-      <section id="projects" className="py-20 bg-surface2">
+      <section id="projects" className="order-6 py-20 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-3xl mx-auto">
             <span className="np-eyebrow">{t.projects.tag}</span>
@@ -1564,158 +2182,108 @@ export default function ProfessionalLandingPage() {
             </p>
           </div>
 
-          <div className="mt-14 np-card border-t-4 border-t-brand-red p-6 sm:p-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 space-y-5">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-red/10 border border-brand-red/30 text-brand-red font-bold text-[11px] uppercase tracking-wider">
-                  <span className="np-live" />
-                  {t.projects.featuredBadge}
-                </span>
-
-                <div>
-                  <div className="text-5xl sm:text-6xl font-black bg-gradient-to-r from-brand-orange to-brand-red bg-clip-text text-transparent leading-none">
-                    {t.projects.featured.year}
-                  </div>
-                  <h3 className="mt-3 text-2xl sm:text-3xl font-black text-ink tracking-tight">
-                    {t.projects.featured.name}
-                  </h3>
-                  <p className="mt-1 text-xs font-black uppercase tracking-widest text-brand-orange">
-                    {t.projects.featured.category}
-                  </p>
-                </div>
-
-                <p className="text-sm text-muted leading-relaxed max-w-xl">
-                  {t.projects.featured.desc}
-                </p>
-
-                <ul className="space-y-2">
-                  {t.projects.featured.features.map((f) => (
-                    <li
-                      key={f}
-                      className="flex gap-2.5 text-sm text-ink font-medium"
-                    >
-                      <span className="mt-0.5 shrink-0 flex h-5 w-5 items-center justify-center rounded-full bg-brand-red/10 border border-brand-red/30 text-brand-red text-[10px] font-black">
-                        ✓
-                      </span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex flex-wrap gap-2">
-                  {t.projects.featured.stack.map((s) => (
-                    <span
-                      key={s}
-                      className="px-2.5 py-1 rounded-md bg-surface2 border border-line text-[11px] font-mono font-bold text-ink"
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
-
-                <a
-                  href={t.projects.featured.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="np-btn-primary"
-                >
-                  {t.projects.featured.cta} ↗
-                </a>
-              </div>
-
-              <div className="lg:col-span-5">
-                <div className="rounded-2xl border border-line bg-surface2 p-5 space-y-3">
-                  <div className="flex items-center gap-2 pb-3 border-b border-line">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                    <span className="ml-3 text-[11px] font-mono text-muted">
-                      mathguidia.com
-                    </span>
-                  </div>
-
-                  <div className="rounded-xl border border-line bg-surface p-4">
-                    <span className="text-[10px] font-mono font-black uppercase tracking-wider text-muted">
-                      {t.projects.mockLabels[0]}
-                    </span>
-                    <div className="mt-2 text-sm text-ink">
-                      <MathText content="$\forall x \in \mathbb{R},\; x^2 \ge 0$" />
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl border border-brand-red/50 bg-gradient-to-br from-brand-orange/10 to-brand-red/10 p-4">
-                    <span className="text-[10px] font-mono font-black uppercase tracking-wider text-brand-red">
-                      ✦ {t.projects.mockLabels[1]}
-                    </span>
-                    <div className="mt-2 text-sm text-ink">
-                      <MathText content="$\lim_{x \to 0} \dfrac{\sin x}{x} = 1$" />
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl border border-line bg-surface p-4">
-                    <span className="text-[10px] font-mono font-black uppercase tracking-wider text-muted">
-                      {t.projects.mockLabels[2]}
-                    </span>
-                    <div className="mt-3 h-2 w-full rounded-full bg-surface2 border border-line overflow-hidden">
-                      <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-brand-orange to-brand-red" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="mt-16">
-            <h3 className="text-center text-xl font-black text-ink mb-10 flex items-center justify-center gap-3">
-              <span className="h-0.5 w-6 bg-brand-red rounded" />
+            <h3 className="text-center text-xl sm:text-2xl font-black text-ink mb-10 flex items-center justify-center gap-3">
+              <span className="h-0.5 w-8 bg-brand-red rounded" />
               {t.projects.timelineTitle}
-              <span className="h-0.5 w-6 bg-brand-red rounded" />
+              <span className="h-0.5 w-8 bg-brand-red rounded" />
             </h3>
 
-            <div className="relative">
-              <div
-                aria-hidden
-                className="hidden md:block absolute top-4 left-[16.6%] right-[16.6%] h-0.5 bg-gradient-to-r from-brand-orange to-brand-red opacity-40"
-              />
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {t.projects.items.map((item) => (
-                  <div key={item.name} className="relative">
-                    <div className="relative z-10 mx-auto w-fit px-4 h-8 rounded-full bg-gradient-to-r from-brand-orange to-brand-red text-white font-black text-xs flex items-center justify-center shadow-lg shadow-red-500/25 ring-4 ring-surface2">
-                      {item.year}
-                    </div>
-
-                    <div className="np-card np-card-hover mt-5 p-7 flex flex-col h-[calc(100%-3.25rem)]">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-brand-orange">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+              {t.projects.items.map((item) => (
+                <div
+                  key={item.name}
+                  className="np-card np-card-hover p-7 sm:p-8 flex flex-col justify-between border border-line hover:border-brand-red/50 transition-all group"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 px-2.5 py-1 rounded-md">
                         {item.category}
                       </span>
-                      <h4 className="mt-2 text-lg font-black text-ink break-words">
-                        {item.name}
-                      </h4>
-                      <p className="mt-2 text-xs text-muted leading-relaxed flex-1">
-                        {item.desc}
-                      </p>
-                      <div className="mt-5 flex flex-wrap gap-1.5">
-                        {item.stack.map((s) => (
-                          <span
-                            key={s}
-                            className="px-2 py-0.5 rounded bg-surface2 border border-line text-[10px] font-mono font-bold text-muted"
-                          >
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                      <a
-                        href={item.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-5 text-[11px] font-black uppercase tracking-wider text-brand-orange hover:text-brand-red transition"
-                      >
-                        {t.projects.visit} ↗
-                      </a>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted group-hover:text-brand-red transition">
+                        {item.badge}
+                      </span>
                     </div>
+
+                    <h4 className="whitespace-pre-line text-lg sm:text-xl font-black text-ink leading-snug tracking-tight">
+                      {item.name}
+                    </h4>
+
+                    {item.highlights && (
+                      <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface2 border border-line text-[11px] font-mono font-bold text-brand-blue">
+                        <span>✦</span>
+                        <span>{item.highlights}</span>
+                      </div>
+                    )}
+
+                    <p className="mt-4 text-xs sm:text-[13px] text-muted leading-relaxed">
+                      {item.desc}
+                    </p>
                   </div>
-                ))}
-              </div>
+
+                  <div className="mt-6 pt-5 border-t border-line">
+                    <div className="flex flex-wrap gap-1.5 mb-5">
+                      {item.stack.map((s) => (
+                        <span
+                          key={s}
+                          className="px-2 py-0.5 rounded bg-surface2 border border-line text-[10px] font-mono font-bold text-ink"
+                        >
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+
+                    {item.name === "Speech2Form" ||
+                    item.name === "Supervision Énergétique Big Data" ||
+                    item.name === "Real-Time Big Data Telemetry" ||
+                    item.name === "Optimisation Cloud EKS & FinOps" ||
+                    item.name === "AWS EKS Cluster & Spot Optimization" ||
+                    item.name === "Process Mining & Simulation\nE-Commerce" ||
+                    item.name === "Process Mining & Flow Optimization" ||
+                    item.name === "Gouvernance des Risques IT & IA" ||
+                    item.name === "IT Risk Governance & AI Strategy" ||
+                    item.name === "Analyse financière avec Power BI" ||
+                    item.name === "Financial Analysis with Power BI" ? (
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-controls="project-details"
+                        onClick={() =>
+                          setActiveProjectModal(
+                            item.name === "Speech2Form"
+                              ? "speech2form"
+                              : item.name === "Supervision Énergétique Big Data" ||
+                                  item.name === "Real-Time Big Data Telemetry"
+                                ? "bigData"
+                                : item.name === "Process Mining & Simulation\nE-Commerce" ||
+                                    item.name === "Process Mining & Flow Optimization"
+                                  ? "processMining"
+                                  : item.name === "Gouvernance des Risques IT & IA" ||
+                                      item.name === "IT Risk Governance & AI Strategy"
+                                    ? "governance"
+                                    : item.name === "Analyse financière avec Power BI" ||
+                                        item.name === "Financial Analysis with Power BI"
+                                      ? "financialAnalysis"
+                                      : "cloud",
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-brand-orange group-hover:text-brand-red transition"
+                      >
+                        <span>{t.projects.visit}</span>
+                        <span aria-hidden="true">&rarr;</span>
+                      </button>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-brand-orange group-hover:text-brand-red transition"
+                      >
+                        <span>{t.projects.visit}</span>
+                        <span aria-hidden="true">&rarr;</span>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -1726,7 +2294,17 @@ export default function ProfessionalLandingPage() {
               </h3>
               <p className="mt-1 text-sm text-muted">{t.projects.ctaDesc}</p>
             </div>
-            <Link href="#contact" className="np-btn-blue shrink-0">
+            <Link
+              href="#contact"
+              onClick={(event) => {
+                event.preventDefault();
+                router.push("#contact", { scroll: false });
+                document
+                  .getElementById("contact")
+                  ?.scrollIntoView({ behavior: "instant" });
+              }}
+              className="np-btn-blue shrink-0"
+            >
               {t.projects.ctaBtn}
             </Link>
           </div>
@@ -1736,7 +2314,7 @@ export default function ProfessionalLandingPage() {
       {/* ========================= DIAGNOSTIC ========================= */}
       <section
         id="diagnostic"
-        className="max-w-7xl mx-auto px-4 sm:px-6 py-20 w-full"
+        className="order-5 max-w-7xl mx-auto px-4 sm:px-6 py-20 w-full"
       >
         <div className="np-card rounded-3xl p-8 sm:p-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -1756,7 +2334,13 @@ export default function ProfessionalLandingPage() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (qcmEmail.trim()) {
-                    router.push(`/qcm?level=${encodeURIComponent(qcmLevel)}`);
+                    setContactForm((prev) => ({
+                      ...prev,
+                      email: qcmEmail,
+                      category: t.contact.optOther,
+                      message: `${selectedIntervention.label}\n${selectedGoal.label}`,
+                    }));
+                    router.push("/#contact");
                   }
                 }}
                 className="space-y-4 pt-3"
@@ -1767,13 +2351,21 @@ export default function ProfessionalLandingPage() {
                   </label>
                   <select
                     id="qcm-level"
-                    value={qcmLevel}
-                    onChange={(e) => setQcmLevel(e.target.value)}
+                    value={interventionId}
+                    onChange={(e) => {
+                      const nextIntervention = t.diagnostic.interventions.find(
+                        (intervention) => intervention.id === e.target.value,
+                      );
+                      if (nextIntervention) {
+                        setInterventionId(nextIntervention.id);
+                        setGoalId(nextIntervention.goals[0].id);
+                      }
+                    }}
                     className="np-input font-semibold"
                   >
-                    {LEVELS.map((l) => (
-                      <option key={l.value} value={l.value}>
-                        {l.label}
+                    {t.diagnostic.interventions.map((intervention) => (
+                      <option key={intervention.id} value={intervention.id}>
+                        {intervention.label}
                       </option>
                     ))}
                   </select>
@@ -1789,7 +2381,7 @@ export default function ProfessionalLandingPage() {
                     type="email"
                     value={qcmEmail}
                     onChange={(e) => setQcmEmail(e.target.value)}
-                    placeholder="contact.etudiant@domaine.com"
+                    placeholder="contact.pro@entreprise.com"
                     className="np-input"
                   />
                 </div>
@@ -1801,32 +2393,46 @@ export default function ProfessionalLandingPage() {
             </div>
 
             <div className="lg:col-span-6 bg-surface2 border border-line rounded-2xl p-6 sm:p-8 space-y-4">
-              <div className="flex justify-between items-center text-xs text-muted font-mono pb-3 border-b border-line">
-                <span>{t.diagnostic.sampleBadge}</span>
-                <span className="text-brand-red font-bold">
-                  {t.diagnostic.sampleTopic}
+              <div className="flex flex-col gap-1 text-xs text-muted font-mono pb-3 border-b border-line sm:flex-row sm:items-center sm:justify-between">
+                <span>{t.diagnostic.needsBadge}</span>
+                <span className="text-brand-red font-bold sm:text-right">
+                  {selectedIntervention.topic}
                 </span>
               </div>
 
-              <div className="text-sm font-bold text-ink leading-relaxed">
-                <MathText content={t.diagnostic.sampleQuestion} />
-              </div>
+              <h3 className="text-sm font-bold text-ink leading-relaxed">
+                {t.diagnostic.objectiveTitle}
+              </h3>
 
-              <div className="space-y-2.5 pt-2">
-                <div className="p-3.5 rounded-xl border border-line bg-surface text-xs text-muted flex items-center gap-3">
-                  <span className="w-4 h-4 rounded-full border border-line shrink-0" />
-                  <MathText content="$\forall x \in E, \; x \in B \implies x \in A$" />
-                </div>
-                <div className="p-3.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-xs text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-3">
-                  <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black shrink-0">
-                    ✓
-                  </span>
-                  <MathText content="$\forall x \in E, \; x \in A \implies x \in B$" />
-                </div>
-                <div className="p-3.5 rounded-xl border border-line bg-surface text-xs text-muted flex items-center gap-3">
-                  <span className="w-4 h-4 rounded-full border border-line shrink-0" />
-                  <MathText content="$A \cap B = \emptyset$" />
-                </div>
+              <div
+                role="radiogroup"
+                aria-label={t.diagnostic.objectiveTitle}
+                className="space-y-2.5 pt-2"
+              >
+                {selectedIntervention.goals.map((goal) => {
+                  const isSelected = goal.id === selectedGoal.id;
+
+                  return (
+                    <label
+                      key={goal.id}
+                      className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 text-xs transition ${
+                        isSelected
+                          ? "border-emerald-500/50 bg-emerald-500/10 font-bold text-emerald-700 dark:text-emerald-300"
+                          : "border-line bg-surface text-muted hover:border-brand-orange/50"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="project-goal"
+                        value={goal.id}
+                        checked={isSelected}
+                        onChange={() => setGoalId(goal.id)}
+                        className="h-4 w-4 shrink-0 accent-emerald-500"
+                      />
+                      <span>{goal.label}</span>
+                    </label>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -1836,7 +2442,7 @@ export default function ProfessionalLandingPage() {
       {/* ========================= CERTIFICATIONS ========================= */}
       <section
         id="certs"
-        className="max-w-7xl mx-auto px-4 sm:px-6 py-20 w-full border-t border-line"
+        className="order-9 max-w-7xl mx-auto px-4 sm:px-6 py-20 w-full border-t border-line"
       >
         <div className="text-center mb-14">
           <span className="np-eyebrow">{t.certs.tag}</span>
@@ -1857,7 +2463,7 @@ export default function ProfessionalLandingPage() {
             >
               <div className="space-y-3">
                 <div
-                  className={`w-10 h-10 rounded-xl border flex items-center justify-center font-mono font-black text-xs ${c.chip}`}
+                  className={`w-[60px] h-[60px] rounded-2xl border flex items-center justify-center font-mono font-black text-base ${c.chip}`}
                 >
                   {c.badge}
                 </div>
@@ -1877,74 +2483,21 @@ export default function ProfessionalLandingPage() {
         </div>
       </section>
 
-      {/* ========================= TESTIMONIALS ========================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20 w-full border-t border-line">
-        <div className="flex flex-col md:flex-row justify-between md:items-end mb-10 gap-4">
-          <div>
-            <span className="np-eyebrow">{t.testimonials.tag}</span>
-            <h2 className="text-3xl font-black text-ink">
-              {t.testimonials.titleStart}{" "}
-              <span className="np-highlight">
-                {t.testimonials.titleHighlight}
-              </span>
-            </h2>
-          </div>
-
-          <div className="inline-flex rounded-xl bg-surface2 p-1 border border-line">
-            {(
-              [
-                ["education", t.testimonials.tabEdu],
-                ["tech", t.testimonials.tabTech],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setActiveTab(key)}
-                className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition ${
-                  activeTab === key
-                    ? "bg-gradient-to-r from-brand-orange to-brand-red text-white shadow-sm"
-                    : "text-muted hover:text-ink"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {testimonials.map((x, i) => (
-            <div key={i} className="np-card p-8">
-              <div className="text-amber-500 text-xs mb-3 font-mono font-bold">
-                ★★★★★ <span className="text-muted">• {x.stars}</span>
-              </div>
-              <p className="text-xs sm:text-sm text-muted italic leading-relaxed">
-                &ldquo;{x.quote}&rdquo;
-              </p>
-              <div className="mt-5 pt-3 border-t border-line text-xs font-black text-ink">
-                {x.author}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* ========================= CONTACT ========================= */}
       <footer
         id="contact"
-        className="bg-band text-white pt-20 pb-12 border-t-4 border-brand-red"
+        className="order-11 bg-band text-ink pt-20 pb-12 border-t-4 border-brand-red"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-7 bg-white/[0.04] border border-white/10 rounded-3xl p-8 sm:p-10">
-            <h3 className="text-2xl font-black text-white mb-2">
+          <div className="lg:col-span-7 bg-surface dark:bg-white/[0.04] border border-line rounded-3xl p-8 sm:p-10">
+            <h3 className="text-2xl font-black text-ink mb-2">
               {t.contact.titleStart}{" "}
               <span className="text-brand-orange">
                 {t.contact.titleHighlight}
               </span>
-              !
+              .
             </h3>
-            <p className="text-xs sm:text-sm text-slate-400 mb-8 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted mb-8 leading-relaxed">
               {t.contact.subtitle}
             </p>
 
@@ -1957,8 +2510,8 @@ export default function ProfessionalLandingPage() {
                   role="alert"
                   className={`p-4 rounded-xl text-xs font-bold border transition ${
                     contactStatus.type === "success"
-                      ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
-                      : "bg-brand-red/15 border-brand-red/30 text-brand-red"
+                      ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                      : "bg-red-500/15 border-red-500/30 text-red-700 dark:text-red-300"
                   }`}
                 >
                   {contactStatus.text}
@@ -1967,7 +2520,7 @@ export default function ProfessionalLandingPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="np-label !text-slate-400">
+                  <label className="np-label">
                     {t.contact.nameLabel}
                   </label>
                   <input
@@ -1981,11 +2534,11 @@ export default function ProfessionalLandingPage() {
                         fullName: e.target.value,
                       }))
                     }
-                    className="np-input !bg-black/30 !border-white/10 !text-slate-100"
+                    className="np-input"
                   />
                 </div>
                 <div>
-                  <label className="np-label !text-slate-400">
+                  <label className="np-label">
                     {t.contact.emailLabel}
                   </label>
                   <input
@@ -1999,13 +2552,13 @@ export default function ProfessionalLandingPage() {
                         email: e.target.value,
                       }))
                     }
-                    className="np-input !bg-black/30 !border-white/10 !text-slate-100"
+                    className="np-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="np-label !text-slate-400">
+                <label className="np-label">
                   {t.contact.natureLabel}
                 </label>
                 <select
@@ -2016,26 +2569,27 @@ export default function ProfessionalLandingPage() {
                       category: e.target.value,
                     }))
                   }
-                  className="np-input !bg-black/30 !border-white/10 !text-slate-100"
+                  className="np-input"
                 >
                   <option value={t.contact.opt1}>{t.contact.opt1}</option>
-                  <option value={t.contact.optSchool}>
-                    {t.contact.optSchool}
-                  </option>
                   <option value={t.contact.opt2}>{t.contact.opt2}</option>
                   <option value={t.contact.opt3}>{t.contact.opt3}</option>
                   <option value={t.contact.opt4}>{t.contact.opt4}</option>
+                  <option value={t.contact.opt5}>{t.contact.opt5}</option>
+                  <option value={t.contact.optOther}>
+                    {t.contact.optOther}
+                  </option>
                 </select>
               </div>
 
               <div>
-                <label className="np-label !text-slate-400">
+                <label className="np-label">
                   {t.contact.detailsLabel}
                 </label>
                 <textarea
                   rows={4}
                   required
-                  placeholder="Précisez votre demande ou vos objectifs académiques..."
+                  placeholder={t.contact.detailsPlaceholder}
                   value={contactForm.message}
                   onChange={(e) =>
                     setContactForm((prev) => ({
@@ -2043,7 +2597,7 @@ export default function ProfessionalLandingPage() {
                       message: e.target.value,
                     }))
                   }
-                  className="np-input !bg-black/30 !border-white/10 !text-slate-100"
+                  className="np-input"
                 />
               </div>
 
@@ -2063,25 +2617,64 @@ export default function ProfessionalLandingPage() {
 
           <div className="lg:col-span-5 flex flex-col justify-between space-y-8">
             <div className="space-y-4">
-              <h4 className="text-xl font-black text-white">
+              <h4 className="text-xl font-black text-ink">
                 {t.contact.postureTitle}
               </h4>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted leading-relaxed">
                 {t.contact.postureDesc}
               </p>
-              <div className="pt-3 flex flex-col gap-2.5 text-xs font-mono text-slate-300">
-                <div>{t.contact.loc}</div>
-                <div>{t.contact.status}</div>
+              <div className="pt-3 flex flex-col gap-3 text-xs font-mono text-muted">
+                <div className="flex items-start gap-2.5">
+                  <MapPin
+                    aria-hidden="true"
+                    size={16}
+                    strokeWidth={1.75}
+                    className="mt-0.5 shrink-0 text-violet-500 dark:text-violet-300"
+                  />
+                  <span>{t.contact.loc}</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Briefcase
+                    aria-hidden="true"
+                    size={16}
+                    strokeWidth={1.75}
+                    className="mt-0.5 shrink-0 text-violet-500 dark:text-violet-300"
+                  />
+                  <span>{t.contact.status}</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Mail
+                    aria-hidden="true"
+                    size={16}
+                    strokeWidth={1.75}
+                    className="mt-0.5 shrink-0 text-violet-500 dark:text-violet-300"
+                  />
+                  <a
+                    href="mailto:oussama.haddouche013@gmail.com"
+                    className="break-all hover:text-violet-700 dark:hover:text-violet-300 transition"
+                  >
+                    oussama.haddouche013@gmail.com
+                  </a>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Clock3
+                    aria-hidden="true"
+                    size={16}
+                    strokeWidth={1.75}
+                    className="mt-0.5 shrink-0 text-violet-500 dark:text-violet-300"
+                  />
+                  <span>{t.contact.responseTime}</span>
+                </div>
               </div>
             </div>
 
-            <div className="pt-6 border-t border-white/10">
-              <div className="text-[11px] font-black uppercase text-slate-400 tracking-wider mb-3">
+            <div className="pt-6 border-t border-line">
+              <div className="text-[11px] font-black uppercase text-muted tracking-wider mb-3">
                 {t.contact.networks}
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-400">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-muted">
                 <a
-                  href="https://linkedin.com"
+                  href="https://www.linkedin.com/in/oussama-haddouche-/"
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-brand-orange transition"
@@ -2090,39 +2683,180 @@ export default function ProfessionalLandingPage() {
                 </a>
                 <span>•</span>
                 <a
-                  href="https://github.com"
+                  href="https://github.com/Ousshadd"
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-brand-orange transition"
                 >
                   GitHub
                 </a>
-                <span>•</span>
-                <a
-                  href="https://youtube.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-brand-red transition"
-                >
-                  YouTube
-                </a>
-                <span>•</span>
-                <Link href="/qcm" className="hover:text-white transition">
-                  Examens QCM
-                </Link>
               </div>
             </div>
-
-            <div className="text-[11px] font-mono text-slate-500">
-              &copy; {new Date().getFullYear()} {t.contact.copy}
-            </div>
+          </div>
+        </div>
+        <div className="mt-12 w-full border-t border-line bg-surface2/50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center text-[11px] font-mono text-slate-500">
+            &copy; {new Date().getFullYear()} {t.contact.copy}
           </div>
         </div>
       </footer>
 
+      <dialog
+        ref={projectDialogRef}
+        id="project-details"
+        aria-labelledby="project-details-title"
+        onClose={() => setActiveProjectModal(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            setActiveProjectModal(null);
+          }
+        }}
+        className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none bg-transparent p-4 text-ink backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+      >
+        <div className="flex h-full items-center justify-center">
+          {projectDetails && (
+            <div className="relative my-auto max-h-full w-full max-w-5xl overflow-y-auto rounded-3xl border border-line bg-surface p-5 shadow-2xl sm:p-8">
+              <div className="flex items-start justify-between gap-6 border-b border-line pb-5">
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-brand-orange">
+                    {projectDetails.eyebrow}
+                  </p>
+                  <h2
+                    id="project-details-title"
+                    className="mt-2 text-2xl font-black leading-tight tracking-tight text-ink sm:text-3xl"
+                  >
+                    {projectDetails.title}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  autoFocus
+                  aria-label={projectDetails.close}
+                  onClick={() => setActiveProjectModal(null)}
+                  className="shrink-0 rounded-full border border-line px-3 py-2 text-sm font-bold text-muted transition hover:border-brand-orange hover:text-brand-orange"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <section className="mt-6 rounded-2xl border border-brand-orange/20 bg-brand-orange/5 p-5">
+                <h3 className="text-[11px] font-black uppercase tracking-widest text-brand-orange">
+                  {projectDetails.objectiveLabel}
+                </h3>
+                <p className="mt-2 text-sm font-semibold leading-relaxed text-ink sm:text-base">
+                  {projectDetails.objective}
+                </p>
+              </section>
+
+              <section className="mt-7">
+                <h3 className="text-[11px] font-black uppercase tracking-widest text-muted">
+                  {projectDetails.architectureLabel}
+                </h3>
+                <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                  {projectDetails.architecture.map((step, index) => (
+                    <li
+                      key={step.title}
+                      className="relative rounded-xl border border-line bg-surface2 p-3"
+                    >
+                      <span className="font-mono text-[10px] font-bold text-brand-orange">
+                        0{index + 1}
+                      </span>
+                      <h4 className="mt-1 text-xs font-black leading-snug text-ink">
+                        {step.title}
+                      </h4>
+                      <p className="mt-1 text-[11px] leading-snug text-muted">
+                        {step.detail}
+                      </p>
+                      {index < projectDetails.architecture.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -right-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-surface px-0.5 text-brand-orange lg:block"
+                        >
+                          →
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              <div className="mt-7 grid gap-7 lg:grid-cols-2">
+                <section>
+                  <h3 className="text-[11px] font-black uppercase tracking-widest text-muted">
+                    {projectDetails.missionsLabel}
+                  </h3>
+                  <ul className="mt-3 space-y-2.5">
+                    {projectDetails.missions.map((mission) => (
+                      <li
+                        key={mission}
+                        className="flex gap-2.5 text-xs leading-relaxed text-ink sm:text-sm"
+                      >
+                        <span className="font-black text-brand-orange" aria-hidden="true">
+                          ✓
+                        </span>
+                        <span>{mission}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+
+                <section>
+                  <h3 className="text-[11px] font-black uppercase tracking-widest text-muted">
+                    {projectDetails.impactLabel}
+                  </h3>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    {projectDetails.impact.map((metric) => (
+                      <div
+                        key={metric.value}
+                        className="rounded-xl border border-line bg-surface2 p-3 text-center"
+                      >
+                        <p className="text-base font-black leading-tight tracking-tight text-brand-orange sm:text-lg">
+                          {metric.value}
+                        </p>
+                        <p className="mt-1 text-[10px] font-bold leading-snug text-muted sm:text-xs">
+                          {metric.label}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <h3 className="mt-6 text-[11px] font-black uppercase tracking-widest text-muted">
+                    {projectDetails.stackLabel}
+                  </h3>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {projectDetails.stack.map((group) => (
+                      <div
+                        key={group.category}
+                        className="rounded-xl border border-line px-3 py-2.5"
+                      >
+                        <p className="text-[10px] font-black uppercase tracking-wider text-brand-orange">
+                          {group.category}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-ink">
+                          {group.technologies}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              <div className="mt-7 flex justify-end border-t border-line pt-5">
+                <Link
+                  href="#contact"
+                  onClick={() => setActiveProjectModal(null)}
+                  className="np-btn-blue text-center"
+                >
+                  {projectDetails.action} →
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+      </dialog>
+
       {/* ========================= WHATSAPP ========================= */}
       <a
-        href="https://wa.me/212600000000?text=Bonjour%20Mohamed,%20je%20souhaite%20des%20renseignements%20sur%20votre%20accompagnement."
+        href="https://wa.me/212691885701?text=Bonjour%20Oussama%2C%20votre%20approche%20autour%20de%20l%27architecture%20digitale%20et%20de%20l%27IA%20m%27a%20interpell%C3%A9.%20J%27ai%20un%20projet%20en%20t%C3%AAte%20et%20j%27aimerais%20voir%20comment%20nous%20pourrions%20collaborer."
         target="_blank"
         rel="noreferrer"
         title="WhatsApp Direct"
