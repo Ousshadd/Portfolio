@@ -24,7 +24,7 @@ interface ProjectItem {
   id: string;
   titleEn: string;
   titleFr: string;
-  category: "Web App" | "AI / EdTech" | "Algorithms & Math";
+  category: string;
   descEn: string;
   descFr: string;
   tags: string[];
@@ -35,42 +35,63 @@ interface ProjectItem {
 
 const PROJECTS: ProjectItem[] = [
   {
-    id: "mathguidia",
-    titleEn: "MathGuidia - Gamified Math Platform",
-    titleFr: "MathGuidia - Plateforme Mathématique Gamifiée",
-    category: "AI / EdTech",
+    id: "speech2form",
+    titleEn: "Speech2Form - Sovereign On-Premise Voice AI",
+    titleFr: "Speech2Form - Plateforme IA Souveraine On-Premise",
+    category: "AI & Sovereign Architecture",
     descEn:
-      "Gamified educational web platform for secondary school mathematics in Morocco featuring dynamic problem generation and interactive mastery ladders.",
+      "On-Premise AI web platform for voice-driven automated form filling with zero cloud data leakage. Integrates local Whisper speech-to-text, phonetic matching (thefuzz/Levenshtein), deterministic RAG, and local LLaMA 3.2 via Ollama (97% accuracy, 3.8ms per field).",
     descFr:
-      "Plateforme web éducative gamifiée pour les mathématiques au secondaire au Maroc, intégrant la génération dynamique d'exercices et des parcours de remédiation.",
-    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Prisma", "Ollama / LLM"],
-    demoUrl: "https://mathguidia.com",
+      "Plateforme web souveraine d'extraction intelligente et de remplissage automatique de formulaires par dictée vocale sans fuite cloud. Combine transcription Whisper locale, appariement phonétique (thefuzz/Levenshtein), RAG déterministe et fallback LLM LLaMA 3.2 via Ollama (97% d'exactitude, 3.8 ms/champ).",
+    tags: ["Whisper", "LLaMA 3.2", "Ollama", "RAG", "FastAPI", "Angular", "Docker"],
     featured: true,
   },
   {
-    id: "latex-parser",
-    titleEn: "Mathematical Notation Engine",
-    titleFr: "Moteur de Rendu Notations & Formules",
-    category: "Algorithms & Math",
+    id: "bigdata-energy",
+    titleEn: "Real-Time Big Data Energy Telemetry",
+    titleFr: "Supervision Énergétique Big Data Temps Réel",
+    category: "Big Data & Lakehouse",
     descEn:
-      "High-performance client-server pipeline for rendering KaTeX equations, syntax-highlighted codeblocks, and interactive geometry primitives.",
+      "Real-time Big Data Lambda architecture for smart energy grid telemetry. Multi-source streaming ingestion via Kafka and Zookeeper under Docker, hybrid TimescaleDB & Medallion Lakehouse storage (Delta Lake ACID, Parquet), PySpark jobs, and automated Grafana IaC.",
     descFr:
-      "Pipeline optimisé client-serveur pour l'affichage de formules KaTeX, coloration syntaxique et primitives géométriques interactives.",
-    tags: ["KaTeX", "AST", "TypeScript", "Markdown"],
-    githubUrl: "https://github.com",
+      "Architecture Big Data temps réel combinant Speed Layer et Batch Layer (Architecture Lambda). Ingestion continue via Apache Kafka/Zookeeper sous Docker, stockage hybride TimescaleDB & Data Lakehouse médaillon (Delta Lake ACID, Parquet), jobs Spark distribués et dashboards Grafana IaC.",
+    tags: ["Apache Kafka", "Apache Spark", "PySpark", "Delta Lake", "TimescaleDB", "Grafana", "Docker"],
     featured: true,
   },
   {
-    id: "guide212",
-    titleEn: "Guide212 - Digital City Explorer",
-    titleFr: "Guide212 - Guide Urbain Numérique",
-    category: "Web App",
+    id: "cloud-eks-spot",
+    titleEn: "AWS EKS Cluster & Spot Instance Optimization",
+    titleFr: "Optimisation Cloud EKS sur AWS & Instances Spot",
+    category: "Cloud & DevOps FinOps",
     descEn:
-      "Modern local directory and interactive guide providing discovery tools and dynamic mapping for urban points of interest.",
+      "Infrastructure as Code (Terraform, 54 resources) deploying a resilient, multi-AZ Amazon EKS cluster in an isolated VPC. Up to 70% cost reduction leveraging AWS Spot Instances, dynamic autoscaling, and verified Kubernetes self-healing resilience.",
     descFr:
-      "Annuaire local moderne et guide interactif offrant des outils de découverte et une cartographie dynamique des points d'intérêt urbains.",
-    tags: ["React", "Node.js", "MySQL", "Tailwind CSS"],
-    demoUrl: "https://guide212.com",
+      "Déploiement entièrement automatisé via Terraform (IaC, 54 ressources) d'un cluster Amazon EKS multi-AZ sécurisé dans un VPC isolé. Réduction de 70% des coûts Cloud via EC2 Spot, scalabilité dynamique et résilience Self-Healing sous Kubernetes.",
+    tags: ["AWS EKS", "Terraform", "Kubernetes", "AWS VPC", "EC2 Spot", "Auto Scaling", "FinOps"],
+    featured: true,
+  },
+  {
+    id: "process-mining-ecommerce",
+    titleEn: "Process Mining & E-Commerce Flow Optimization",
+    titleFr: "Process Mining & Optimisation des Flux E-Commerce",
+    category: "Process Mining & BI",
+    descEn:
+      "Logistics process discovery and bottleneck identification using Process Mining (Python pm4py, Inductive Miner, Petri Nets, DFG). Executive Power BI dashboards (DAX, Morocco geospatial analytics, Lead Time simulation) and agile Trello governance.",
+    descFr:
+      "Diagnostic approfondi du cycle de commande par Process Mining (Python pm4py, Inductive Miner, Réseaux de Petri, DFG). Tableau de bord Power BI de simulation managériale (DAX, cartographie géospatiale Maroc, projection OTIF et Lead Time) et pilotage agile Trello.",
+    tags: ["Python pm4py", "Power BI", "DAX", "Process Mining", "Réseaux de Petri", "Trello PMO"],
+    featured: false,
+  },
+  {
+    id: "it-governance-cobit",
+    titleEn: "IT Risk Governance & AI Strategy (COBIT APO13)",
+    titleFr: "Gouvernance des Risques IT & IA (COBIT APO13)",
+    category: "IT Governance & Risk Management",
+    descEn:
+      "Automated IT risk governance and AI compliance framework aligned with COBIT APO13. Automated incident remediation workflows via ClickUp, Zapier, and Slack, cloud risk simulation (AWS S3), and regulatory compliance roadmap (CNDP Law 09-08, EU AI Act).",
+    descFr:
+      "Cadre automatisé de gestion des risques IT et conformité IA aligné sur COBIT APO13. Workflows automatisés d'alerte et de mitigation via ClickUp, Zapier, Google Sheets et Slack, simulation de risques Cloud (S3) et cadrage réglementaire (CNDP, EU AI Act).",
+    tags: ["COBIT APO13", "ClickUp", "Zapier", "Slack API", "AWS S3", "Gouvernance IA"],
     featured: false,
   },
 ];
