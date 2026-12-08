@@ -10,7 +10,7 @@ const CONTENT = {
     title: "Politique de Confidentialité",
     lastUpdated: "Dernière mise à jour : Octobre 2026",
     intro:
-      "La présente politique détaille notre engagement concernant la protection des données personnelles recueillies sur la plateforme didactique de Mohamed Haddouche, en conformité avec la loi marocaine n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel.",
+      "La présente politique détaille notre engagement concernant la protection des données personnelles recueillies sur la plateforme didactique de Oussama Haddouche, en conformité avec la loi marocaine n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel.",
     sections: [
       {
         title: "1. Données collectées",
@@ -47,7 +47,7 @@ const CONTENT = {
     title: "Privacy Policy",
     lastUpdated: "Last updated: October 2026",
     intro:
-      "This privacy policy outlines our commitment to protecting personal data collected on Mohamed Haddouche's pedagogical platform, in compliance with Moroccan Law No. 09-08 on the protection of individuals with regard to the processing of personal data.",
+      "This privacy policy outlines our commitment to protecting personal data collected on Oussama Haddouche's pedagogical platform, in compliance with Moroccan Law No. 09-08 on the protection of individuals with regard to the processing of personal data.",
     sections: [
       {
         title: "1. Data Collected",
