@@ -1,0 +1,3530 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build &amp; Simulate — Tech Arena | Oussama Haddouche</title>
+
+  <!-- Google Fonts : Inter (UI) & JetBrains Mono (Télémétrie / Console) avec fallbacks système -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM & TOKENS (DARK MODE PAR DÉFAUT + LIGHT MODE)
+       ========================================================================= */
+    :root,
+    [data-theme="dark"] {
+      --bg-page: #13111a;
+      --bg-card: #1a1726;
+      --bg-elevated: #221d33;
+      --bg-slot: rgba(26, 23, 38, 0.78);
+      --bg-console: #0c0a13;
+      --bg-modal: #181424;
+      --bg-overlay: rgba(8, 6, 14, 0.78);
+
+      --border-subtle: #2d2842;
+      --border-strong: #433a63;
+      --border-hover: #7c3aed;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-purple: #8b5cf6;
+      --accent-magenta: #d946ef;
+      --accent-soft-bg: rgba(139, 92, 246, 0.14);
+      --accent-soft-border: rgba(139, 92, 246, 0.35);
+      --accent-text: #c4b5fd;
+
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.13);
+      --emerald-border: rgba(16, 185, 129, 0.38);
+
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.13);
+      --amber-border: rgba(245, 158, 11, 0.38);
+
+      --crimson: #ef4444;
+      --crimson-bg: rgba(239, 68, 68, 0.13);
+      --crimson-border: rgba(239, 68, 68, 0.4);
+
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.14);
+
+      --dot-grid: rgba(139, 92, 246, 0.14);
+      --wire-idle: #3f365c;
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+      --shadow-glow: 0 8px 28px -6px rgba(139, 92, 246, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f6f5f9;
+      --bg-card: #ffffff;
+      --bg-elevated: #f3f0fa;
+      --bg-slot: #faf9fd;
+      --bg-console: #151221;
+      --bg-modal: #ffffff;
+      --bg-overlay: rgba(20, 16, 36, 0.56);
+
+      --border-subtle: #e5e2f0;
+      --border-strong: #d3cde6;
+      --border-hover: #8b5cf6;
+
+      --text-primary: #181426;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+
+      --accent-purple: #7c3aed;
+      --accent-magenta: #c026d3;
+      --accent-soft-bg: rgba(124, 58, 237, 0.09);
+      --accent-soft-border: rgba(124, 58, 237, 0.28);
+      --accent-text: #6d28d9;
+
+      --emerald: #059669;
+      --emerald-bg: rgba(5, 150, 105, 0.1);
+      --emerald-border: rgba(5, 150, 105, 0.32);
+
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.1);
+      --amber-border: rgba(217, 119, 6, 0.32);
+
+      --crimson: #dc2626;
+      --crimson-bg: rgba(220, 38, 38, 0.09);
+      --crimson-border: rgba(220, 38, 38, 0.32);
+
+      --sky: #0284c7;
+      --sky-bg: rgba(2, 132, 199, 0.1);
+
+      --dot-grid: rgba(124, 58, 237, 0.11);
+      --wire-idle: #cbc3e3;
+      --shadow-card: 0 10px 26px -10px rgba(34, 20, 68, 0.08);
+      --shadow-glow: 0 8px 24px -6px rgba(124, 58, 237, 0.32);
+    }
+
+    /* =========================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-magenta);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       3. LAYOUT & HEADER
+       ========================================================================= */
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 24px; }
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: color-mix(in srgb, var(--bg-page) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #8b5cf6, #d946ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mission-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mission-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+    }
+
+    .mission-pill:hover {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+    }
+
+    .mission-pill.active {
+      background: var(--accent-soft-bg);
+      border-color: var(--accent-magenta);
+      color: var(--text-primary);
+      box-shadow: 0 0 0 2px rgba(217, 70, 239, 0.16);
+    }
+
+    .pill-rank {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .pill-rank.rank-s {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(217, 70, 239, 0.25));
+      color: var(--accent-text);
+      border-color: var(--accent-soft-border);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       4. BUTTONS & CARDS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px -6px rgba(217, 70, 239, 0.6);
+    }
+
+    .btn-ghost {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-notebook {
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--accent-soft-border);
+      color: var(--accent-text);
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+
+    .btn-notebook:hover:not(:disabled) {
+      border-color: var(--accent-magenta);
+      transform: translateY(-1px);
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 11px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .main-stack {
+      padding: 20px 0 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* =========================================================================
+       5. MISSION BRIEFING & LIVE TELEMETRY
+       ========================================================================= */
+    .brief-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .brief-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brief-title-group {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-purple {
+      background: var(--accent-soft-bg);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-soft-border);
+    }
+
+    .badge-neutral {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .brief-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brief-desc {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 780px;
+    }
+
+    .brief-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Hint Inline Callout */
+    .hint-callout {
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      font-size: 13px;
+      animation: fadeSlideUp 0.22s ease;
+    }
+
+    .hint-callout.visible {
+      display: flex;
+    }
+
+    /* Telemetry Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .telemetry-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-target {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .kpi-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .kpi-pill.ok { background: var(--emerald-bg); color: var(--emerald); }
+    .kpi-pill.warn { background: var(--amber-bg); color: var(--amber); }
+    .kpi-pill.err { background: var(--crimson-bg); color: var(--crimson); }
+    .kpi-pill.idle { background: var(--bg-card); color: var(--text-muted); }
+
+    .gauge-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .gauge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    /* =========================================================================
+       6. INTERACTIVE PIPELINE CANVAS (3 SLOTS + ANIMATED DASHED WIRES)
+       ========================================================================= */
+    .pipeline-card {
+      padding: 20px;
+      background-image: radial-gradient(var(--dot-grid) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pipeline-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-accent {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #8b5cf6, #d946ef);
+      display: inline-block;
+    }
+
+    .helper-text {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .pipeline-stage {
+      position: relative;
+      padding: 12px 0;
+    }
+
+    .pipeline-flow {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 4px;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 960px) {
+      .pipeline-flow {
+        flex-direction: row;
+        align-items: center;
+        gap: 0;
+      }
+    }
+
+    /* Endpoints [CLIENT] & [PRODUCTION] */
+    .endpoint-node {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-subtle);
+      text-align: center;
+      flex-shrink: 0;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @media (min-width: 960px) {
+      .endpoint-node {
+        width: 112px;
+        flex-direction: column;
+        padding: 16px 10px;
+      }
+    }
+
+    .endpoint-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .endpoint-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .endpoint-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Animated SVG Dashed Connectors */
+    .wire-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .wire-svg-h { display: none; }
+    .wire-svg-v { display: block; }
+
+    @media (min-width: 960px) {
+      .wire-wrap {
+        width: 44px;
+        height: 24px;
+      }
+      .wire-svg-h { display: block; }
+      .wire-svg-v { display: none; }
+    }
+
+    .wire-path {
+      stroke: var(--wire-idle);
+      stroke-width: 2.5;
+      stroke-dasharray: 6 5;
+      fill: none;
+      animation: dashFlow 1.4s linear infinite;
+      transition: stroke 0.3s ease;
+    }
+
+    .wire-wrap.wire-pass .wire-path {
+      stroke: var(--emerald);
+      stroke-dasharray: none;
+      filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.6));
+    }
+
+    .wire-wrap.wire-fail .wire-path {
+      stroke: var(--crimson);
+      stroke-dasharray: none;
+      filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.65));
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -22; }
+    }
+
+    /* Architecture Slots */
+    .arch-slot {
+      flex: 1;
+      min-height: 146px;
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--bg-slot);
+      border: 1.5px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .arch-slot:hover:not(.locked) {
+      border-color: var(--accent-purple);
+    }
+
+    .arch-slot.slot-filled {
+      border-style: solid;
+      background: var(--bg-card);
+      border-color: var(--border-strong);
+    }
+
+    .arch-slot.drag-over,
+    .arch-slot.slot-target {
+      border-style: solid;
+      border-color: var(--accent-magenta);
+      box-shadow: 0 0 0 3px rgba(217, 70, 239, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .arch-slot.slot-sim-active {
+      border-style: solid;
+      border-color: var(--sky);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.42);
+      transform: scale(1.02);
+    }
+
+    .arch-slot.slot-pass {
+      border-style: solid;
+      border-color: var(--emerald);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .arch-slot.slot-fail {
+      border-style: solid;
+      border-color: var(--crimson);
+      box-shadow: 0 0 26px rgba(239, 68, 68, 0.42);
+      animation: shakeError 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .arch-slot.slot-warn-pulse {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+    }
+
+    .slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .slot-step-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .slot-remove-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .slot-remove-btn:hover {
+      background: var(--crimson-bg);
+      color: var(--crimson);
+    }
+
+    .slot-empty-body {
+      margin: auto 0;
+      padding: 14px 0;
+      text-align: center;
+    }
+
+    .slot-plus {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 8px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--text-muted);
+    }
+
+    .slot-block-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .slot-block-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .slot-block-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .slot-block-role {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .slot-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .tag-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .tag-local { background: var(--accent-soft-bg); color: var(--accent-text); }
+    .tag-cloud { background: var(--sky-bg); color: var(--sky); }
+    .tag-risk { background: var(--amber-bg); color: var(--amber); }
+
+    /* Glowing Energy Packet */
+    #packet-orb {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #38bdf8 40%, #d946ef 100%);
+      box-shadow: 0 0 14px 4px rgba(56, 189, 248, 0.85), 0 0 28px 8px rgba(217, 70, 239, 0.55);
+      transition: left 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                  top 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                  opacity 0.2s ease;
+    }
+
+    #packet-orb.orb-pass {
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #34d399 45%, #10b981 100%);
+      box-shadow: 0 0 18px 5px rgba(16, 185, 129, 0.9), 0 0 32px 10px rgba(16, 185, 129, 0.45);
+    }
+
+    #packet-orb.orb-fail {
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f87171 45%, #ef4444 100%);
+      box-shadow: 0 0 18px 6px rgba(239, 68, 68, 0.9), 0 0 34px 10px rgba(239, 68, 68, 0.45);
+    }
+
+    /* =========================================================================
+       7. POST-MORTEM EDUCATIONAL INCIDENT PANEL (INLINE BELOW PIPELINE)
+       ========================================================================= */
+    .postmortem-panel {
+      margin-top: 18px;
+      border-radius: 16px;
+      border: 1.5px solid var(--crimson-border);
+      background: var(--crimson-bg);
+      padding: 18px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlideUp 0.26s ease;
+    }
+
+    .postmortem-panel.visible {
+      display: flex;
+    }
+
+    .postmortem-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .postmortem-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .postmortem-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.22);
+      color: var(--crimson);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .postmortem-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .postmortem-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .pm-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .pm-box-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pm-box p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       8. WORKSPACE BOTTOM SPLIT: TOOLBOX + CONSOLE DE PRODUCTION
+       ========================================================================= */
+    .workspace-split {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace-split {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .toolbox-card {
+      padding: 20px;
+    }
+
+    .toolbox-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.16s ease;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+    }
+
+    .filter-chip.active {
+      background: linear-gradient(135deg, #8b5cf6, #d946ef);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .toolbox-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .toolbox-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .block-item {
+      position: relative;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+    }
+
+    .block-item:hover:not(.is-placed):not(.locked) {
+      border-color: var(--accent-magenta);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -10px rgba(217, 70, 239, 0.4);
+    }
+
+    .block-item.is-selected {
+      border-color: var(--accent-magenta);
+      box-shadow: 0 0 0 2.5px rgba(217, 70, 239, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .block-item.is-placed {
+      opacity: 0.48;
+      border-style: dashed;
+    }
+
+    .block-item.is-dragging {
+      opacity: 0.45;
+      transform: scale(0.97);
+    }
+
+    .block-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .block-item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .block-tooltip {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+
+    .block-metrics {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Console de Production */
+    .console-card {
+      background: var(--bg-console);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .console-bar {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .console-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .c-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    .console-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .cs-idle { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+    .cs-run { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .cs-pass { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .cs-fail { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+
+    .console-body {
+      padding: 14px 16px;
+      height: 330px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    @media (min-width: 1024px) {
+      .console-body { height: 470px; }
+    }
+
+    .log-line { line-height: 1.5; animation: fadeSlideUp 0.18s ease; }
+    .log-ts { color: #64748b; margin-right: 6px; }
+    .log-info { color: #7dd3fc; }
+    .log-ok { color: #34d399; }
+    .log-warn { color: #fbbf24; }
+    .log-err { color: #f87171; font-weight: 600; }
+    .log-brand { color: #e879f9; font-weight: 600; }
+
+    /* =========================================================================
+       9. MODALS: DÉBRIEFING D'ARCHITECTE & CARNET DE LEÇONS (BILAN FINAL)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg-overlay);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-modal);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.7);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: modalPop 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .rank-emblem {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .rank-emblem.S { background: linear-gradient(135deg, #8b5cf6, #d946ef); }
+    .rank-emblem.A { background: linear-gradient(135deg, #10b981, #0d9488); }
+    .rank-emblem.B { background: linear-gradient(135deg, #3b82f6, #6366f1); }
+
+    .rank-emblem small {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.88;
+    }
+
+    .rank-emblem strong {
+      font-size: 26px;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    /* Comparison Table */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .compare-table th {
+      background: var(--bg-elevated);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .compare-table tr:last-child td { border-bottom: none; }
+
+    /* Highlighted Key Lesson Callout */
+    .lesson-callout {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(217, 70, 239, 0.1));
+      border: 1px solid var(--accent-soft-border);
+    }
+
+    .lesson-callout-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent-text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lesson-callout p {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    /* 3 Concrete Production Benefits Cards */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .benefits-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .benefit-card {
+      padding: 13px;
+      border-radius: 13px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .benefit-card strong {
+      font-size: 12.5px;
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .benefit-card span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Anatomy 3-step Breakdown */
+    .anatomy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .anatomy-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .anatomy-step {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: var(--accent-soft-bg);
+      color: var(--accent-text);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Notebook / Final Summary Cards */
+    .notebook-item {
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notebook-item.locked {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+
+    .notebook-benefits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .notebook-chip {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      font-weight: 600;
+    }
+
+    /* Toast & Confetti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #1d182d;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      animation: fadeSlideUp 0.22s ease;
+    }
+
+    .toast.success { border-color: var(--emerald); }
+    .toast.warn { border-color: var(--amber); }
+    .toast.error { border-color: var(--crimson); }
+
+    /* Keyframes */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shakeError {
+      10%, 90% { transform: translateX(-3px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+
+    /* Print Styles for Cheat-Sheet Export */
+    @media print {
+      body * { visibility: hidden; }
+      #modal-notebook, #modal-notebook * { visibility: visible; }
+      #modal-notebook {
+        position: absolute;
+        inset: 0;
+        background: #ffffff !important;
+        padding: 0;
+        display: block !important;
+      }
+      #modal-notebook .modal-sheet {
+        box-shadow: none;
+        border: none;
+        max-height: none;
+        max-width: 100%;
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas Confetti Victoire -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Notifications Toast (zéro alert/confirm) -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       HEADER : BRANDING OH, MISSION PILLS, CARNET DE LEÇONS, SON & THÈME
+       ========================================================================= -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <!-- Brand Lockup -->
+      <div class="brand-lockup">
+        <div class="brand-monogram" aria-hidden="true">OH</div>
+        <div class="brand-meta">
+          <span class="brand-eyebrow">TECH ARENA · BUILD &amp; SIMULATE</span>
+          <span class="brand-sub">Oussama Haddouche · Digital Solutions Architect &amp; AI</span>
+        </div>
+      </div>
+
+      <!-- Mission Selector Pills -->
+      <nav id="mission-pills" class="mission-pills" aria-label="Sélection des missions"></nav>
+
+      <!-- Utility Controls -->
+      <div class="topbar-actions">
+        <button id="btn-open-notebook" type="button" class="btn btn-notebook" title="Ouvrir votre synthèse des leçons d'architecture">
+          <span>📘 Carnet de Leçons</span>
+          <span id="notebook-progress-badge" class="font-mono" style="font-weight:700;">0/3</span>
+        </button>
+
+        <button id="btn-sound" type="button" class="btn btn-ghost btn-icon" title="Activer / Couper les effets sonores" aria-label="Basculer le son"></button>
+        <button id="btn-theme" type="button" class="btn btn-ghost btn-icon" title="Changer de thème (Sombre / Clair)" aria-label="Basculer le thème"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       CONTENU PRINCIPAL
+       ========================================================================= -->
+  <main class="container main-stack">
+
+    <!-- 1. BRIEFING MISSION & TÉLÉMÉTRIE EN DIRECT -->
+    <section class="card brief-card" aria-label="Briefing et contraintes de la mission">
+      <div class="brief-top">
+        <div class="brief-title-group">
+          <div class="badge-row">
+            <span id="brief-mission-badge" class="badge badge-purple">Mission 1 / 3</span>
+            <span id="brief-attempts-badge" class="badge badge-neutral">Essais : 0</span>
+          </div>
+          <h1 id="brief-title" class="brief-title"></h1>
+          <p id="brief-scenario" class="brief-desc"></p>
+        </div>
+
+        <div class="brief-actions">
+          <button id="btn-hint" type="button" class="btn btn-ghost">
+            <span>💡</span> Indice d'Architecte
+          </button>
+          <button id="btn-reset" type="button" class="btn btn-ghost">
+            <span>↺</span> Réinitialiser
+          </button>
+        </div>
+      </div>
+
+      <!-- Indice d'Architecte (pliable) -->
+      <div id="hint-callout" class="hint-callout">
+        <span style="font-size:16px;line-height:1;">💡</span>
+        <div style="flex:1;">
+          <strong style="color:var(--amber);">Piste d'Architecte : </strong>
+          <span id="hint-text"></span>
+        </div>
+        <button id="btn-close-hint" type="button" style="opacity:0.7;font-size:13px;" aria-label="Fermer l'indice">✕</button>
+      </div>
+
+      <!-- 3 Jauges KPI en Direct -->
+      <div class="telemetry-grid">
+        <!-- Latence -->
+        <div class="kpi-box">
+          <div class="kpi-head">
+            <span>⏱ Latence estimée</span>
+            <span id="kpi-latency-target" class="kpi-target">≤ 500 ms</span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="kpi-latency-val" class="kpi-value">0 ms</span>
+            <span id="kpi-latency-pill" class="kpi-pill idle">En attente</span>
+          </div>
+          <div class="gauge-track"><div id="kpi-latency-bar" class="gauge-fill"></div></div>
+        </div>
+
+        <!-- Budget -->
+        <div class="kpi-box">
+          <div class="kpi-head">
+            <span>💶 Budget mensuel</span>
+            <span id="kpi-cost-target" class="kpi-target">≤ 100 €/mois</span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="kpi-cost-val" class="kpi-value">0 €/m</span>
+            <span id="kpi-cost-pill" class="kpi-pill idle">En attente</span>
+          </div>
+          <div class="gauge-track"><div id="kpi-cost-bar" class="gauge-fill"></div></div>
+        </div>
+
+        <!-- Conformité / Exigence clé -->
+        <div class="kpi-box">
+          <div class="kpi-head">
+            <span id="kpi-sec-title">🛡 Exigence clé</span>
+            <span id="kpi-sec-target" class="kpi-target">100% On-Premise</span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="kpi-sec-val" style="font-size:14px;font-weight:700;">Assemblez 3 briques</span>
+            <span id="kpi-slots-pill" class="kpi-pill idle font-mono">0/3</span>
+          </div>
+          <div id="kpi-sec-sub" style="font-size:11.5px;color:var(--text-muted);">
+            Glissez ou cliquez sur les briques pour construire votre pipeline.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CANVAS PIPELINE INTERACTIF (3 ÉTAPES + POST-MORTEM) -->
+    <section class="card pipeline-card" aria-label="Pipeline d'architecture interactif">
+      <div class="pipeline-header">
+        <div>
+          <h2 class="section-title"><span class="dot-accent"></span> Flux d'Architecture en Production</h2>
+          <p id="pipeline-helper" class="helper-text">
+            Glissez une brique depuis la palette vers une étape, ou cliquez pour sélectionner puis placer.
+          </p>
+        </div>
+
+        <button id="btn-simulate" type="button" class="btn btn-primary" style="padding:11px 20px;">
+          <span>▶</span>
+          <span id="btn-simulate-text">SIMULER EN PROD</span>
+        </button>
+      </div>
+
+      <!-- Flow Stage -->
+      <div id="pipeline-stage" class="pipeline-stage">
+        <!-- Paquet d'énergie lumineux -->
+        <div id="packet-orb" aria-hidden="true"></div>
+
+        <div class="pipeline-flow">
+          <!-- [CLIENT / INPUT] -->
+          <div id="node-client" class="endpoint-node">
+            <div class="endpoint-icon" style="background:var(--accent-soft-bg);color:var(--accent-text);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </div>
+            <div>
+              <div class="endpoint-label">CLIENT</div>
+              <div class="endpoint-sub">Input</div>
+            </div>
+          </div>
+
+          <!-- Wire 0 -->
+          <div id="wire-0" class="wire-wrap">
+            <svg class="wire-svg-h" width="44" height="16" viewBox="0 0 44 16"><line class="wire-path" x1="0" y1="8" x2="44" y2="8"/></svg>
+            <svg class="wire-svg-v" width="16" height="28" viewBox="0 0 16 28"><line class="wire-path" x1="8" y1="0" x2="8" y2="28"/></svg>
+          </div>
+
+          <!-- Étape 1 -->
+          <div id="slot-0" class="arch-slot" data-slot="0" role="button" tabindex="0" aria-label="Étape 1 : Entrée et Sécurité"></div>
+
+          <!-- Wire 1 -->
+          <div id="wire-1" class="wire-wrap">
+            <svg class="wire-svg-h" width="44" height="16" viewBox="0 0 44 16"><line class="wire-path" x1="0" y1="8" x2="44" y2="8"/></svg>
+            <svg class="wire-svg-v" width="16" height="28" viewBox="0 0 16 28"><line class="wire-path" x1="8" y1="0" x2="8" y2="28"/></svg>
+          </div>
+
+          <!-- Étape 2 -->
+          <div id="slot-1" class="arch-slot" data-slot="1" role="button" tabindex="0" aria-label="Étape 2 : Cœur Traitement et IA"></div>
+
+          <!-- Wire 2 -->
+          <div id="wire-2" class="wire-wrap">
+            <svg class="wire-svg-h" width="44" height="16" viewBox="0 0 44 16"><line class="wire-path" x1="0" y1="8" x2="44" y2="8"/></svg>
+            <svg class="wire-svg-v" width="16" height="28" viewBox="0 0 16 28"><line class="wire-path" x1="8" y1="0" x2="8" y2="28"/></svg>
+          </div>
+
+          <!-- Étape 3 -->
+          <div id="slot-2" class="arch-slot" data-slot="2" role="button" tabindex="0" aria-label="Étape 3 : Stockage et Résilience"></div>
+
+          <!-- Wire 3 -->
+          <div id="wire-3" class="wire-wrap">
+            <svg class="wire-svg-h" width="44" height="16" viewBox="0 0 44 16"><line class="wire-path" x1="0" y1="8" x2="44" y2="8"/></svg>
+            <svg class="wire-svg-v" width="16" height="28" viewBox="0 0 16 28"><line class="wire-path" x1="8" y1="0" x2="8" y2="28"/></svg>
+          </div>
+
+          <!-- [PRODUCTION] -->
+          <div id="node-prod" class="endpoint-node">
+            <div class="endpoint-icon" style="background:var(--emerald-bg);color:var(--emerald);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <div>
+              <div class="endpoint-label">PROD</div>
+              <div id="prod-status-label" class="endpoint-sub">En attente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST-MORTEM D'INCIDENT (ÉDUCATIF) -->
+      <div id="postmortem-panel" class="postmortem-panel" role="alert">
+        <div class="postmortem-header">
+          <div class="postmortem-title-wrap">
+            <div class="postmortem-badge">!</div>
+            <div>
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--crimson);">
+                Post-Mortem d'Incident — Pourquoi ça a cassé ?
+              </div>
+              <div id="pm-headline" style="font-size:15px;font-weight:800;"></div>
+            </div>
+          </div>
+          <button id="btn-fix-slot" type="button" class="btn" style="background:var(--crimson);color:#ffffff;font-size:12px;padding:8px 14px;">
+            Retirer cette brique et réessayer
+          </button>
+        </div>
+
+        <div class="postmortem-grid">
+          <div class="pm-box">
+            <div class="pm-box-label" style="color:var(--crimson);">1. Erreur détectée en prod</div>
+            <p id="pm-cause"></p>
+          </div>
+          <div class="pm-box">
+            <div class="pm-box-label" style="color:var(--amber);">2. Impact réel en entreprise</div>
+            <p id="pm-impact"></p>
+          </div>
+          <div class="pm-box">
+            <div class="pm-box-label" style="color:var(--emerald);">3. Réflexe d'Architecte</div>
+            <p id="pm-reflex"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PALETTE DE BRIQUES & CONSOLE DE PRODUCTION -->
+    <section class="workspace-split">
+      <!-- Palette de Composants -->
+      <div class="card toolbox-card">
+        <div class="toolbox-head">
+          <div>
+            <h2 class="section-title">🧱 Palette de Briques Techniques</h2>
+            <p class="helper-text">Analysez la latence, le coût mensuel et le rôle de chaque composant avant de l'assembler.</p>
+          </div>
+          <div id="toolbox-filters" class="filter-row"></div>
+        </div>
+        <div id="toolbox-grid" class="toolbox-grid"></div>
+      </div>
+
+      <!-- Console de Production -->
+      <div class="console-card">
+        <div class="console-bar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="console-dots">
+              <span class="c-dot" style="background:#ef4444;"></span>
+              <span class="c-dot" style="background:#f59e0b;"></span>
+              <span class="c-dot" style="background:#10b981;"></span>
+            </div>
+            <span class="font-mono" style="font-size:12px;font-weight:600;color:#e2e8f0;">Console de Production</span>
+          </div>
+          <span id="console-status" class="console-status cs-idle">IDLE</span>
+        </div>
+        <div id="console-body" class="console-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODAL 1 : DÉBRIEFING D'ARCHITECTE (VICTOIRE & LEÇONS CLÉS)
+       ========================================================================= -->
+  <div id="modal-debrief" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div id="debrief-rank-emblem" class="rank-emblem S">
+            <small>Rang</small>
+            <strong id="debrief-rank-letter">S</strong>
+          </div>
+          <div>
+            <span class="badge badge-purple" style="margin-bottom:4px;">Débriefing d'Architecte — Ce qu'il faut retenir</span>
+            <h3 id="debrief-title" style="margin:0;font-size:20px;font-weight:800;"></h3>
+            <div id="debrief-subtitle" class="font-mono" style="font-size:12px;color:var(--text-secondary);margin-top:3px;"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="closeModal('modal-debrief')" aria-label="Fermer">✕</button>
+      </div>
+
+      <!-- 1. Tableau Cible vs Résultat -->
+      <div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Indicateur</th>
+              <th>Contrainte Cible</th>
+              <th>Votre Architecture</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody id="debrief-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- 2. La Leçon Clé (Principe d'Architecture) -->
+      <div class="lesson-callout">
+        <div class="lesson-callout-title">🏛️ La Leçon Clé — Principe d'Architecture</div>
+        <p id="debrief-lesson-text"></p>
+      </div>
+
+      <!-- 3. Bénéfices Concrets en Production (ROI / Valeur Métier) -->
+      <div>
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-secondary);margin-bottom:8px;">
+          📈 Bénéfices Concrets en Production (Valeur Métier &amp; ROI)
+        </div>
+        <div id="debrief-benefits" class="benefits-grid"></div>
+      </div>
+
+      <!-- 4. Anatomie de votre Architecture Gagnante -->
+      <div>
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-secondary);margin-bottom:8px;">
+          🔍 Anatomie de votre Architecture Gagnante
+        </div>
+        <div id="debrief-anatomy" class="anatomy-list"></div>
+      </div>
+
+      <!-- 5. Actions -->
+      <div id="debrief-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2 : MON CARNET DE LEÇONS / BILAN D'ARCHITECTE FINAL
+       ========================================================================= -->
+  <div id="modal-notebook" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="notebook-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-purple" style="margin-bottom:5px;">Bilan d'Architecte — Synthèse des 3 Leçons</span>
+          <h3 id="notebook-title" style="margin:0;font-size:21px;font-weight:800;">Mon Carnet d'Architecture IA &amp; Prod</h3>
+          <p id="notebook-summary-sub" style="margin:4px 0 0;font-size:13px;color:var(--text-secondary);"></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon no-print" onclick="closeModal('modal-notebook')" aria-label="Fermer">✕</button>
+      </div>
+
+      <!-- Liste des 3 Leçons (Débloquées / Verrouillées) -->
+      <div id="notebook-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+      <!-- Footer Conversion & Partage -->
+      <div class="modal-footer no-print">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="btn-copy-summary" type="button" class="btn btn-ghost">
+            📋 Copier ma synthèse (LinkedIn / Notes)
+          </button>
+          <button id="btn-print-summary" type="button" class="btn btn-ghost">
+            🖨️ Exporter en PDF
+          </button>
+        </div>
+        <button id="btn-cta-contact" type="button" class="btn btn-primary">
+          Échanger sur votre architecture →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SCRIPT APPLICATIF (DONNÉES, AUDIO WEB API, DRAG/DROP, MOTEUR SIMULATION)
+       ========================================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. DONNÉES DES 3 MISSIONS PROGRESSIVES & LEURS LEÇONS PÉDAGOGIQUES
+     * =========================================================================
+     */
+    const SLOT_TEMPLATES = [
+      { index: 0, cat: 'entry', shortLabel: 'Étape 1', title: 'Entrée & Sécurité' },
+      { index: 1, cat: 'core', shortLabel: 'Étape 2', title: 'Cœur Traitement / IA' },
+      { index: 2, cat: 'storage', shortLabel: 'Étape 3', title: 'Stockage & Résilience' },
+    ];
+
+    const MISSIONS = [
+      {
+        id: 'mission-1-medical',
+        number: 1,
+        shortTitle: 'IA Médicale',
+        title: 'Mission 1 : IA Médicale Souveraine (Sans GPU)',
+        scenario:
+          "Une clinique souhaite structurer automatiquement ses dossiers patients par dictée vocale sur un serveur interne sans carte graphique (CPU uniquement). Confidentialité absolue exigée : zéro donnée vers le cloud.",
+        targets: {
+          maxLatency: 500,
+          maxCost: 100,
+          secTitle: 'Souveraineté',
+          secLabel: '100% On-Premise',
+          requireLocal: true,
+        },
+        hints: [
+          "Toute brique « Cloud » déclenche immédiatement une alerte de souveraineté sur des données médicales.",
+          "Sans GPU, un modèle 70B sature le CPU. Privilégiez un petit modèle quantifié (3B) qui reste largement sous 500 ms.",
+          "Associez un reverse proxy chiffré (Nginx TLS) à une base isolée et une validation déterministe pour éviter les hallucinations.",
+        ],
+        keyLesson:
+          "Sobriété & IA Souveraine : Un petit modèle quantifié exécuté en local, couplé à une validation déterministe, offre une latence sous la seconde sans coût GPU et garantit zéro fuite de données.",
+        benefits: [
+          {
+            title: '100% Conformité (Loi 09-08 / RGPD)',
+            desc: 'Aucune donnée patient ne quitte le réseau interne de la clinique.',
+          },
+          {
+            title: '0 € de coûts variables en tokens',
+            desc: 'Budget mensuel fixe et prévisible, même si le volume de consultations triple.',
+          },
+          {
+            title: 'Indépendance technologique totale',
+            desc: "Continuité de service assurée sans dépendance aux tarifs ni aux pannes d'APIs tierces.",
+          },
+        ],
+        blocks: [
+          {
+            id: 'm1-nginx-tls',
+            name: 'Nginx + TLS & Réseau Isolé',
+            cat: 'entry',
+            icon: '🛡️',
+            latency: 25,
+            cost: 15,
+            deployment: 'local',
+            tooltip: 'Termine le chiffrement HTTPS/TLS et isole totalement les microservices internes.',
+            tier: 'optimal',
+            whyWorks: 'Point d’entrée unique chiffré qui masque l’infrastructure interne et protège les flux vocaux.',
+          },
+          {
+            id: 'm1-open-entry',
+            name: 'API Publique sans TLS',
+            cat: 'entry',
+            icon: '🔓',
+            latency: 10,
+            cost: 0,
+            deployment: 'local',
+            tooltip: 'Expose directement le backend FastAPI en HTTP non chiffré.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Interception des flux patients en clair',
+              cause: 'Les dictées médicales transitent en HTTP sans chiffrement TLS ni filtrage reverse proxy.',
+              impact: 'Violation immédiate du secret médical et non-conformité réglementaire (Loi 09-08 / RGPD).',
+              reflex: 'Placez toujours Nginx en terminaison TLS devant un réseau Docker interne isolé.',
+            },
+          },
+          {
+            id: 'm1-ollama-3b',
+            name: 'Ollama 3B Quantifié (CPU)',
+            cat: 'core',
+            icon: '🧠',
+            latency: 340,
+            cost: 30,
+            deployment: 'local',
+            tooltip: 'Modèle compact quantifié (4-bit) conçu pour tourner rapidement sur CPU standard.',
+            tier: 'optimal',
+            whyWorks: 'Exécute l’extraction structurée en local sous 350 ms sans carte GPU dédiée ni frais par token.',
+          },
+          {
+            id: 'm1-ollama-7b',
+            name: 'LLM 7B Quantifié (CPU)',
+            cat: 'core',
+            icon: '⚙️',
+            latency: 425,
+            cost: 60,
+            deployment: 'local',
+            tooltip: 'Modèle local plus lourd : reste souverain et passe le SLA, mais consomme plus de RAM et de budget.',
+            tier: 'suboptimal',
+            whyWorks: 'Fonctionne localement dans les contraintes, mais un modèle 3B offre une meilleure marge latence/FinOps (Rang S).',
+          },
+          {
+            id: 'm1-cloud-llm',
+            name: 'API LLM Cloud Publique',
+            cat: 'core',
+            icon: '☁️',
+            latency: 380,
+            cost: 130,
+            deployment: 'cloud',
+            tooltip: 'Envoie les transcriptions médicales vers une API propriétaire hébergée à l’étranger.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Alerte Souveraineté — Fuite de données de santé',
+              cause: 'Des dossiers médicaux confidentiels ont été transférés vers une API cloud externe non souveraine.',
+              impact: 'Sanctions légales (RGPD / Loi 09-08), perte de confiance clinique et facture mensuelle variable incontrôlable.',
+              reflex: 'Pour les données sensibles ou réglementées, privilégiez un LLM local quantifié hébergé On-Premise.',
+            },
+          },
+          {
+            id: 'm1-llm-70b',
+            name: 'LLM 70B Brut sur CPU',
+            cat: 'core',
+            icon: '🐢',
+            latency: 42000,
+            cost: 50,
+            deployment: 'local',
+            tooltip: 'Déploie un modèle massif non quantifié sur un serveur dépourvu de GPU.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Timeout 42s — Saturation RAM & CPU',
+              cause: 'Un modèle 70B non quantifié nécessite plusieurs dizaines de Go de VRAM et s’effondre sur CPU.',
+              impact: 'Application inutilisable en consultation temps réel : les médecins abandonnent l’outil dès le premier jour.',
+              reflex: 'Dimensionnez la taille du modèle au cas d’usage : un 3B spécialisé bat un 70B en latence et en coût sur CPU.',
+            },
+          },
+          {
+            id: 'm1-det-pg',
+            name: 'Validation Déterministe + PostgreSQL Local',
+            cat: 'storage',
+            icon: '🎯',
+            latency: 45,
+            cost: 20,
+            deployment: 'local',
+            tooltip: 'Vérifie chaque champ extrait contre un référentiel médical avant sauvegarde en BDD isolée.',
+            tier: 'optimal',
+            whyWorks: 'Élimine les hallucinations sur les dosages et sécurise les dossiers dans un PostgreSQL sur réseau privé.',
+          },
+          {
+            id: 'm1-db-exposed',
+            name: 'BDD Exposée en Public (Port 5432)',
+            cat: 'storage',
+            icon: '⚠️',
+            latency: 20,
+            cost: 10,
+            deployment: 'local',
+            tooltip: 'Stockage direct sans contrôle déterministe avec port PostgreSQL ouvert sur Internet.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Brèche de Sécurité — Base Patients Exposée',
+              cause: 'Le port 5432 est joignable depuis l’extérieur et les sorties du LLM sont enregistrées sans vérification.',
+              impact: 'Exposition aux attaques par force brute/ransomware et risque d’erreurs médicales non filtrées.',
+              reflex: 'Ne publiez jamais un port de base de données sur 0.0.0.0 et validez toute sortie IA par des règles déterministes.',
+            },
+          },
+        ],
+      },
+      {
+        id: 'mission-2-blackfriday',
+        number: 2,
+        shortTitle: 'Black Friday',
+        title: 'Mission 2 : Pic de Trafic Black Friday (FinOps & Résilience)',
+        scenario:
+          "Votre plateforme e-commerce microservices encaisse un pic soudain de 15 000 requêtes/minute. Absorbez la charge sans coupure en cascade, tenez la latence sous 150 ms et gardez la facture FinOps sous 300 €/mois.",
+        targets: {
+          maxLatency: 150,
+          maxCost: 300,
+          secTitle: 'Résilience',
+          secLabel: 'Haute (Anti-Crash)',
+          requireLocal: false,
+        },
+        hints: [
+          "Sans régulation dès l'entrée (Rate Limiter), les bots et rafales saturent vos conteneurs avant même la couche métier.",
+          "Un cache en mémoire (Redis) couplé à un Circuit Breaker divise drastiquement la latence et bloque l'effet domino.",
+          "Évitez de surdimensionner un cluster GPU inutile : la résilience s'obtient par l'architecture, pas par la dépense brute.",
+        ],
+        keyLesson:
+          "Résilience & FinOps : On ne règle pas un pic de trafic en jetant plus de serveurs coûteux. Le trio Rate Limiter + Cache Redis + Circuit Breaker absorbe la charge et empêche l'effet domino.",
+        benefits: [
+          {
+            title: '-80% de charge sur la base de données',
+            desc: 'Les fiches produits et requêtes chaudes sont servies en RAM en quelques millisecondes.',
+          },
+          {
+            title: 'Zéro coupure en cascade (Anti-503)',
+            desc: 'Si un service partenaire ralentit, le Circuit Breaker bascule en mode dégradé sans bloquer le checkout.',
+          },
+          {
+            title: 'Coût d’infrastructure maîtrisé et prévisible',
+            desc: 'Respect strict du budget FinOps sans auto-scaling anarchique en période de soldes.',
+          },
+        ],
+        blocks: [
+          {
+            id: 'm2-nginx-rl',
+            name: 'Nginx + Rate Limiter',
+            cat: 'entry',
+            icon: '🚦',
+            latency: 15,
+            cost: 35,
+            deployment: 'local',
+            tooltip: 'Régule les rafales de trafic et bloque les requêtes abusives dès la bordure réseau.',
+            tier: 'optimal',
+            whyWorks: 'Lisse les pics soudains et protège les services applicatifs contre la saturation et les bots.',
+          },
+          {
+            id: 'm2-no-limit',
+            name: 'Exposition Directe sans Rate Limit',
+            cat: 'entry',
+            icon: '🌊',
+            latency: 10,
+            cost: 15,
+            deployment: 'local',
+            tooltip: 'Laisse passer 100% du trafic brut vers les microservices sans limitation.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Surcharge 503 — Conteneurs noyés dès l’entrée',
+              cause: 'Sans Rate Limiter en bordure, les pics de bots et de rafraîchissements saturent immédiatement les workers.',
+              impact: 'Indisponibilité complète du site pendant les heures de plus fort chiffre d’affaires Black Friday.',
+              reflex: 'Appliquez toujours du rate limiting et des quotas par IP/token au niveau du reverse proxy ou de l’API Gateway.',
+            },
+          },
+          {
+            id: 'm2-redis-cb',
+            name: 'Cache Redis + Circuit Breaker',
+            cat: 'core',
+            icon: '⚡',
+            latency: 20,
+            cost: 60,
+            deployment: 'local',
+            tooltip: 'Met en cache les lectures fréquentes en RAM et coupe les appels vers tout service saturé.',
+            tier: 'optimal',
+            whyWorks: 'Absorbe la majorité des lectures à ~20 ms tout en isolant immédiatement les pannes partielles.',
+          },
+          {
+            id: 'm2-no-cache',
+            name: 'Traitement Direct (Sans Cache)',
+            cat: 'core',
+            icon: '🐌',
+            latency: 1800,
+            cost: 40,
+            deployment: 'local',
+            tooltip: 'Chaque requête visiteur recalcule et interroge directement la base principale.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Explosion de latence à 1 800 ms',
+              cause: 'Absence de cache : 15 000 req/min exécutent en boucle les mêmes requêtes SQL lourdes.',
+              impact: 'Temps de chargement catastrophique, chute du taux de conversion et abandons de panier massifs.',
+              reflex: 'Identifiez les données chaudes en lecture et servez-les depuis un cache in-memory comme Redis.',
+            },
+          },
+          {
+            id: 'm2-gpu-overkill',
+            name: 'Cluster GPU Surdimensionné',
+            cat: 'core',
+            icon: '💸',
+            latency: 35,
+            cost: 1400,
+            deployment: 'cloud',
+            tooltip: 'Déploie une ferme de serveurs surpuissants pour compenser l’absence d’optimisation.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Dérive FinOps — Budget explosé (1 400 €/mois)',
+              cause: 'Surprovisionnement matériel massif au lieu d’un pattern architectural de mise en cache.',
+              impact: 'Facture cloud multipliée par 5 qui détruit la marge commerciale de l’opération Black Friday.',
+              reflex: 'En architecture FinOps, optimisez d’abord les patterns (cache, index, pool) avant d’ajouter du matériel.',
+            },
+          },
+          {
+            id: 'm2-inf-timeout',
+            name: 'Timeout Infini + Retry en Boucle',
+            cat: 'core',
+            icon: '💥',
+            latency: 3400,
+            cost: 30,
+            deployment: 'local',
+            tooltip: 'Attend indéfiniment les services lents et relance automatiquement chaque requête échouée.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Effet Domino — Crash global 503',
+              cause: 'Les retries sans backoff multiplient la charge sur un microservice déjà ralenti et bloquent tous les threads.',
+              impact: 'Une panne mineure sur un module secondaire fait tomber l’ensemble de la plateforme e-commerce.',
+              reflex: 'Implémentez un Circuit Breaker avec timeouts courts, fallback gracieux et exponential backoff.',
+            },
+          },
+          {
+            id: 'm2-pg-replica',
+            name: 'PostgreSQL + Read Replica & Pool',
+            cat: 'storage',
+            icon: '🐘',
+            latency: 50,
+            cost: 90,
+            deployment: 'local',
+            tooltip: 'Répartit les lectures sur un réplica dédié avec gestion optimisée du pool de connexions.',
+            tier: 'optimal',
+            whyWorks: 'Sépare les écritures commandes des lectures catalogue et évite la saturation des connexions SQL.',
+          },
+          {
+            id: 'm2-db-heavy',
+            name: 'Cluster DB Multi-Zone XXL',
+            cat: 'storage',
+            icon: '🏢',
+            latency: 55,
+            cost: 195,
+            deployment: 'cloud',
+            tooltip: 'Très résilient et passe les contraintes, mais laisse une marge FinOps très serrée (290€/300€).',
+            tier: 'suboptimal',
+            whyWorks: 'Tient la charge dans le SLA, mais un PostgreSQL avec Read Replica & Pool divise le coût par deux (Rang S).',
+          },
+        ],
+      },
+      {
+        id: 'mission-3-governance',
+        number: 3,
+        shortTitle: 'Agent Auditable',
+        title: "Mission 3 : Agent IA d'Entreprise Auditable (Gouvernance Agentique)",
+        scenario:
+          "Vous connectez un agent IA aux contrats juridiques et dossiers clients internes. L'équipe conformité impose zéro fuite PII, zéro hallucination non sourcée et une traçabilité complète de chaque action.",
+        targets: {
+          maxLatency: 800,
+          maxCost: 250,
+          secTitle: 'Gouvernance',
+          secLabel: 'Auditable & Sourcé',
+          requireLocal: true,
+        },
+        hints: [
+          "Protégez le point d'entrée : un prompt transmis brut ouvre la porte aux injections de prompt et fuites PII.",
+          "Sur des contrats juridiques, une température créative (1.2) provoque des hallucinations critiques. Forcez un RAG strictement sourcé.",
+          "Un agent autonome sans logs est une boîte noire inacceptable en audit : exigez journalisation et contrôle humain (HITL).",
+        ],
+        keyLesson:
+          "Gouvernance Agentique : En entreprise, un agent IA ne doit jamais agir en boîte noire. L'alliance Guardrails + RAG strictement sourcé + Audit Trail transforme un prototype risqué en outil fiable.",
+        benefits: [
+          {
+            title: 'Prévention des fuites PII & Prompt Injections',
+            desc: 'Les données personnelles sont masquées et les tentatives de détournement bloquées en amont.',
+          },
+          {
+            title: 'Réponses vérifiables et sourcées',
+            desc: 'Chaque réponse cite l’article exact du contrat ou refuse proprement de répondre si l’info manque.',
+          },
+          {
+            title: 'Traçabilité complète prête pour l’audit',
+            desc: 'Journal immuable des prompts/décisions et validation humaine (HITL) sur les actions sensibles.',
+          },
+        ],
+        blocks: [
+          {
+            id: 'm3-guardrail',
+            name: 'Guardrail + Anonymiseur PII',
+            cat: 'entry',
+            icon: '🛡️',
+            latency: 50,
+            cost: 35,
+            deployment: 'local',
+            tooltip: 'Détecte les injections de prompt et anonymise noms, IBAN et emails avant traitement.',
+            tier: 'optimal',
+            whyWorks: 'Bloque les attaques par injection et garantit qu’aucune donnée personnelle sensible n’est exposée.',
+          },
+          {
+            id: 'm3-raw-prompt',
+            name: 'Prompt Libre sans Garde-Fou',
+            cat: 'entry',
+            icon: '💉',
+            latency: 5,
+            cost: 0,
+            deployment: 'local',
+            tooltip: 'Transmet directement la saisie utilisateur au modèle sans filtrage ni masquage PII.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Prompt Injection réussie & exposition PII',
+              cause: 'L’entrée utilisateur n’est ni filtrée ni anonymisée : une instruction malveillante a détourné le prompt système.',
+              impact: 'Exfiltration de clauses confidentielles et divulgation de données personnelles clients.',
+              reflex: 'Placez toujours une couche de Guardrails et d’anonymisation PII en entrée de tout agent d’entreprise.',
+            },
+          },
+          {
+            id: 'm3-rag-strict',
+            name: 'RAG Sourcé (Temp 0.1 + Seuil)',
+            cat: 'core',
+            icon: '📚',
+            latency: 460,
+            cost: 85,
+            deployment: 'local',
+            tooltip: 'Recherche vectorielle avec seuil de similarité strict, température basse et citation obligatoire.',
+            tier: 'optimal',
+            whyWorks: 'Ancre chaque réponse dans les contrats vérifiés avec citations précises et refus explicite hors contexte.',
+          },
+          {
+            id: 'm3-rag-heavy',
+            name: 'RAG Double-Passe + Re-ranker Lourd',
+            cat: 'core',
+            icon: '🔍',
+            latency: 670,
+            cost: 155,
+            deployment: 'local',
+            tooltip: 'Fiable et sourcé, mais proche du plafond de latence (800 ms) et de budget (250 €).',
+            tier: 'suboptimal',
+            whyWorks: 'Respecte la gouvernance et le SLA, mais un RAG calibré avec seuil de similarité est plus rapide et économique (Rang S).',
+          },
+          {
+            id: 'm3-temp-creative',
+            name: 'Agent Créatif (Température 1.2)',
+            cat: 'core',
+            icon: '🎲',
+            latency: 410,
+            cost: 70,
+            deployment: 'local',
+            tooltip: 'Favorise des réponses fluides et créatives sans exiger de lien avec les documents sources.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Hallucination de clause juridique',
+              cause: 'À température 1.2 sans contrainte de citation, le modèle a inventé une clause de résiliation inexistante.',
+              impact: 'Risque contentieux majeur, responsabilité juridique engagée et perte de crédibilité auprès des équipes métier.',
+              reflex: 'Pour le juridique ou la conformité, baissez la température (~0.1) et imposez un RAG strictement sourcé.',
+            },
+          },
+          {
+            id: 'm3-audit-hitl',
+            name: "Journal d'Audit + Contrôle Humain (HITL)",
+            cat: 'storage',
+            icon: '📜',
+            latency: 50,
+            cost: 45,
+            deployment: 'local',
+            tooltip: 'Enregistre de façon immuable chaque requête/source et soumet les actions critiques à validation humaine.',
+            tier: 'optimal',
+            whyWorks: 'Assure une auditabilité complète et conserve la responsabilité humaine sur les décisions à fort enjeu.',
+          },
+          {
+            id: 'm3-no-logs',
+            name: 'Exécution Autonome sans Logs',
+            cat: 'storage',
+            icon: '🙈',
+            latency: 10,
+            cost: 10,
+            deployment: 'local',
+            tooltip: 'Laisse l’agent exécuter des actions automatiquement sans conserver d’historique ni supervision.',
+            tier: 'trap',
+            postMortem: {
+              headline: 'Échec Audit — Agent en Boîte Noire',
+              cause: 'Aucune journalisation des prompts, sources ni décisions ; aucune validation humaine sur les actions critiques.',
+              impact: 'Impossible d’expliquer une erreur lors d’un audit interne ou réglementaire (AI Act / gouvernance IT).',
+              reflex: 'Toute architecture agentique en production exige un Audit Trail immuable et des points de contrôle Human-in-the-Loop.',
+            },
+          },
+        ],
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * 2. SYNTHÉTISEUR AUDIO WEB AUDIO API (ZÉRO FICHIER EXTERNE)
+     * =========================================================================
+     */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, dur, type = 'sine', vol = 0.075, delay = 0) {
+        const audio = getCtx();
+        if (!audio) return;
+        try {
+          const now = audio.currentTime + delay;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.014);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (_) {}
+      }
+
+      return {
+        isEnabled: () => enabled,
+        setEnabled: (v) => { enabled = v; },
+        click: () => playTone(520, 0.05, 'triangle', 0.045),
+        place: () => {
+          playTone(380, 0.065, 'sine', 0.055, 0);
+          playTone(570, 0.085, 'sine', 0.055, 0.04);
+        },
+        remove: () => playTone(280, 0.065, 'triangle', 0.045),
+        step: (idx) => {
+          const notes = [440, 523.25, 659.25, 783.99];
+          playTone(notes[idx % notes.length], 0.13, 'sine', 0.07);
+        },
+        error: () => {
+          playTone(190, 0.16, 'sawtooth', 0.065, 0);
+          playTone(138, 0.24, 'sawtooth', 0.07, 0.12);
+        },
+        victory: () => {
+          playTone(523.25, 0.16, 'triangle', 0.075, 0);
+          playTone(659.25, 0.16, 'triangle', 0.075, 0.09);
+          playTone(783.99, 0.2, 'triangle', 0.085, 0.18);
+          playTone(1046.5, 0.36, 'sine', 0.095, 0.28);
+        },
+      };
+    })();
+
+    /**
+     * =========================================================================
+     * 3. ÉTAT GLOBAL & PERSISTANCE LOCALSTORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'oh_build_simulate_arena_v2';
+
+    const state = {
+      missionIdx: 0,
+      slots: [null, null, null], // IDs des briques dans Étape 1, 2, 3
+      selectedBlockId: null,
+      activeFilter: 'all',
+      isSimulating: false,
+      attempts: [0, 0, 0],
+      hintCursor: 0,
+      failingSlotIdx: null,
+      theme: 'dark',
+      progress: {}, // { [missionId]: { rank: 'S'|'A'|'B', latency, cost, score } }
+    };
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.progress && typeof data.progress === 'object') state.progress = data.progress;
+        if (data.theme === 'light' || data.theme === 'dark') state.theme = data.theme;
+        if (typeof data.sound === 'boolean') SoundFX.setEnabled(data.sound);
+      } catch (_) {}
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            progress: state.progress,
+            theme: state.theme,
+            sound: SoundFX.isEnabled(),
+          })
+        );
+      } catch (_) {}
+    }
+
+    const currentMission = () => MISSIONS[state.missionIdx];
+    const findBlock = (id) => currentMission().blocks.find((b) => b.id === id) || null;
+    const rankOrder = { S: 3, A: 2, B: 1 };
+
+    /**
+     * =========================================================================
+     * 4. UTILITAIRES UI : TOASTS, CLIPBOARD, CONSOLE, CONFETTI
+     * =========================================================================
+     */
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        el.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
+        setTimeout(() => el.remove(), 230);
+      }, 2800);
+    }
+
+    function copyToClipboard(text, successMsg = 'Copié dans le presse-papiers !') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (_) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      showToast(ok ? successMsg : 'Copie automatique indisponible sur ce navigateur.', ok ? 'success' : 'warn');
+    }
+
+    function clearConsole() {
+      document.getElementById('console-body').innerHTML = '';
+    }
+
+    function appendLog(ts, text, cls = '') {
+      const body = document.getElementById('console-body');
+      const line = document.createElement('div');
+      line.className = `log-line ${cls}`;
+      line.innerHTML = `<span class="log-ts">[${ts}]</span>${text}`;
+      body.appendChild(line);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function setConsoleStatus(label, mode = 'idle') {
+      const el = document.getElementById('console-status');
+      el.textContent = label;
+      el.className = `console-status cs-${mode}`;
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#8b5cf6', '#d946ef', '#10b981', '#38bdf8', '#f59e0b'];
+      const pieces = Array.from({ length: 80 }, () => {
+        const angle = Math.random() * Math.PI - Math.PI;
+        const speed = 4.5 + Math.random() * 8.5;
+        return {
+          x: canvas.width * (0.25 + Math.random() * 0.5),
+          y: canvas.height * 0.45,
+          vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 4,
+          vy: Math.sin(angle) * speed - 2.5,
+          w: 6 + Math.random() * 5,
+          h: 4 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+        };
+      });
+
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.2;
+          p.rot += p.vrot;
+          p.alpha -= 0.011;
+          if (p.alpha > 0) {
+            active = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+        }
+        frame++;
+        if (active && frame < 115) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /**
+     * =========================================================================
+     * 5. RENDU DE L'INTERFACE
+     * =========================================================================
+     */
+    function applyThemeAndSoundUI() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('btn-theme').innerHTML =
+        state.theme === 'dark'
+          ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+          : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+      document.getElementById('btn-sound').innerHTML = SoundFX.isEnabled()
+        ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`
+        : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+    }
+
+    function renderMissionPills() {
+      const nav = document.getElementById('mission-pills');
+      const unlockedCount = Object.keys(state.progress).length;
+      document.getElementById('notebook-progress-badge').textContent = `${unlockedCount}/${MISSIONS.length}`;
+
+      nav.innerHTML = MISSIONS.map((m, idx) => {
+        const rec = state.progress[m.id];
+        const active = idx === state.missionIdx;
+        return `
+          <button
+            type="button"
+            class="mission-pill ${active ? 'active' : ''}"
+            onclick="selectMission(${idx})"
+          >
+            <span>${rec ? '✓' : `M${m.number}`}</span>
+            <span>${m.shortTitle}</span>
+            ${rec ? `<span class="pill-rank ${rec.rank === 'S' ? 'rank-s' : ''}">Rang ${rec.rank}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderBrief() {
+      const m = currentMission();
+      document.getElementById('brief-mission-badge').textContent = `Mission ${m.number} / ${MISSIONS.length}`;
+      document.getElementById('brief-attempts-badge').textContent = `Essais : ${state.attempts[state.missionIdx]}`;
+      document.getElementById('brief-title').textContent = m.title;
+      document.getElementById('brief-scenario').textContent = m.scenario;
+
+      document.getElementById('kpi-latency-target').textContent = `≤ ${m.targets.maxLatency} ms`;
+      document.getElementById('kpi-cost-target').textContent = `≤ ${m.targets.maxCost} €/mois`;
+      document.getElementById('kpi-sec-title').textContent = `🛡 ${m.targets.secTitle}`;
+      document.getElementById('kpi-sec-target').textContent = m.targets.secLabel;
+    }
+
+    function renderTelemetry() {
+      const m = currentMission();
+      let latency = 0;
+      let cost = 0;
+      let count = 0;
+      let hasCloud = false;
+
+      state.slots.forEach((bId) => {
+        if (!bId) return;
+        const b = findBlock(bId);
+        if (!b) return;
+        count++;
+        latency += b.latency;
+        cost += b.cost;
+        if (b.deployment === 'cloud') hasCloud = true;
+      });
+
+      // Latence
+      const latOver = latency > m.targets.maxLatency;
+      const latPct = Math.min(100, Math.round((latency / m.targets.maxLatency) * 100));
+      const latVal = document.getElementById('kpi-latency-val');
+      const latPill = document.getElementById('kpi-latency-pill');
+      const latBar = document.getElementById('kpi-latency-bar');
+
+      latVal.textContent = latency >= 10000 ? `${(latency / 1000).toFixed(1)} s` : `${latency} ms`;
+      latVal.style.color = latOver ? 'var(--crimson)' : 'var(--text-primary)';
+      latBar.style.width = `${latPct}%`;
+      latBar.style.background = latOver
+        ? 'linear-gradient(90deg, #f59e0b, #ef4444)'
+        : 'linear-gradient(90deg, #8b5cf6, #10b981)';
+
+      if (count === 0) {
+        latPill.textContent = 'En attente';
+        latPill.className = 'kpi-pill idle';
+      } else if (latOver) {
+        latPill.textContent = 'Hors SLA';
+        latPill.className = 'kpi-pill err';
+      } else {
+        latPill.textContent = 'Dans le SLA';
+        latPill.className = 'kpi-pill ok';
+      }
+
+      // Coût
+      const costOver = cost > m.targets.maxCost;
+      const costPct = Math.min(100, Math.round((cost / m.targets.maxCost) * 100));
+      const costVal = document.getElementById('kpi-cost-val');
+      const costPill = document.getElementById('kpi-cost-pill');
+      const costBar = document.getElementById('kpi-cost-bar');
+
+      costVal.textContent = `${cost} €/m`;
+      costVal.style.color = costOver ? 'var(--crimson)' : 'var(--text-primary)';
+      costBar.style.width = `${costPct}%`;
+      costBar.style.background = costOver
+        ? 'linear-gradient(90deg, #f59e0b, #ef4444)'
+        : 'linear-gradient(90deg, #8b5cf6, #d946ef)';
+
+      if (count === 0) {
+        costPill.textContent = 'En attente';
+        costPill.className = 'kpi-pill idle';
+      } else if (costOver) {
+        costPill.textContent = 'Hors Budget';
+        costPill.className = 'kpi-pill err';
+      } else {
+        costPill.textContent = 'FinOps OK';
+        costPill.className = 'kpi-pill ok';
+      }
+
+      // Exigence / Conformité
+      const secVal = document.getElementById('kpi-sec-val');
+      const secSub = document.getElementById('kpi-sec-sub');
+      const slotsPill = document.getElementById('kpi-slots-pill');
+      slotsPill.textContent = `${count}/3`;
+      slotsPill.className = `kpi-pill font-mono ${count === 3 ? 'ok' : 'idle'}`;
+
+      if (m.targets.requireLocal && hasCloud) {
+        secVal.textContent = '⚠️ Fuite Cloud détectée';
+        secVal.style.color = 'var(--crimson)';
+        secSub.textContent = 'Une brique envoie des données vers un serveur externe.';
+      } else if (count < 3) {
+        secVal.textContent = count === 0 ? 'Assemblez 3 briques' : `Pipeline incomplet (${count}/3)`;
+        secVal.style.color = 'var(--text-primary)';
+        secSub.textContent = 'Complétez les 3 étapes puis cliquez sur « SIMULER EN PROD ».';
+      } else {
+        secVal.textContent = 'Prêt pour audit prod';
+        secVal.style.color = 'var(--accent-text)';
+        secSub.textContent = 'Lancez la simulation pour tester la conformité et la résilience.';
+      }
+    }
+
+    function renderSlots() {
+      const selected = state.selectedBlockId ? findBlock(state.selectedBlockId) : null;
+
+      SLOT_TEMPLATES.forEach((tpl, idx) => {
+        const el = document.getElementById(`slot-${idx}`);
+        const bId = state.slots[idx];
+        const blk = bId ? findBlock(bId) : null;
+
+        el.classList.remove('slot-filled', 'slot-target', 'slot-pass', 'slot-fail', 'slot-sim-active', 'locked');
+        if (state.isSimulating) el.classList.add('locked');
+        if (blk) el.classList.add('slot-filled');
+        if (selected && !state.isSimulating && (selected.cat === tpl.cat || !blk)) {
+          el.classList.add('slot-target');
+        }
+
+        if (!blk) {
+          el.innerHTML = `
+            <div class="slot-top">
+              <span class="slot-step-label">${tpl.shortLabel} · ${tpl.title}</span>
+            </div>
+            <div class="slot-empty-body">
+              <div class="slot-plus">+</div>
+              <div style="font-size:12px;color:var(--text-muted);">
+                ${selected ? 'Cliquer pour placer ici' : 'Glisser ou cliquer une brique'}
+              </div>
+            </div>
+          `;
+        } else {
+          const mismatch = blk.cat !== tpl.cat;
+          const isCloud = blk.deployment === 'cloud';
+          el.innerHTML = `
+            <div class="slot-top">
+              <span class="slot-step-label">${tpl.shortLabel} · ${tpl.title}</span>
+              <button
+                type="button"
+                class="slot-remove-btn"
+                onclick="event.stopPropagation(); removeSlot(${idx});"
+                title="Retirer cette brique"
+                aria-label="Retirer ${blk.name}"
+              >✕</button>
+            </div>
+            <div class="slot-block-body">
+              <div class="slot-block-icon">${blk.icon}</div>
+              <div style="min-width:0;flex:1;">
+                <div class="slot-block-name">${blk.name}</div>
+                <div class="slot-block-role" style="${mismatch ? 'color:var(--amber);font-weight:700;' : ''}">
+                  ${mismatch ? '⚠ Étape non adaptée' : blk.tooltip}
+                </div>
+              </div>
+            </div>
+            <div class="slot-footer">
+              <span>${blk.latency >= 10000 ? `${blk.latency / 1000}s` : `${blk.latency}ms`} · ${blk.cost}€/m</span>
+              <span class="tag-chip ${isCloud ? 'tag-cloud' : 'tag-local'}">${isCloud ? 'Cloud' : 'On-Prem'}</span>
+            </div>
+          `;
+        }
+      });
+
+      const helper = document.getElementById('pipeline-helper');
+      if (selected) {
+        helper.innerHTML = `<strong style="color:var(--accent-text);">Brique sélectionnée : ${selected.icon} ${selected.name}</strong> — Cliquez maintenant sur l'étape souhaitée dans le pipeline.`;
+      } else {
+        helper.textContent = 'Glissez une brique depuis la palette vers une étape, ou cliquez pour sélectionner puis placer.';
+      }
+    }
+
+    function renderToolboxFilters() {
+      const el = document.getElementById('toolbox-filters');
+      const filters = [
+        { id: 'all', label: 'Toutes' },
+        ...SLOT_TEMPLATES.map((t) => ({ id: t.cat, label: t.title })),
+      ];
+      el.innerHTML = filters
+        .map(
+          (f) => `
+          <button
+            type="button"
+            class="filter-chip ${state.activeFilter === f.id ? 'active' : ''}"
+            onclick="setFilter('${f.id}')"
+          >${f.label}</button>`
+        )
+        .join('');
+    }
+
+    function renderToolbox() {
+      const m = currentMission();
+      const grid = document.getElementById('toolbox-grid');
+      const items =
+        state.activeFilter === 'all'
+          ? m.blocks
+          : m.blocks.filter((b) => b.cat === state.activeFilter);
+
+      grid.innerHTML = items
+        .map((blk) => {
+          const placedIdx = state.slots.indexOf(blk.id);
+          const isPlaced = placedIdx !== -1;
+          const isSelected = state.selectedBlockId === blk.id;
+          const isCloud = blk.deployment === 'cloud';
+          const catTitle = SLOT_TEMPLATES.find((t) => t.cat === blk.cat)?.title || '';
+
+          return `
+            <div
+              class="block-item ${isPlaced ? 'is-placed' : ''} ${isSelected ? 'is-selected' : ''} ${state.isSimulating ? 'locked' : ''}"
+              draggable="${!isPlaced && !state.isSimulating}"
+              onclick="onToolboxClick('${blk.id}')"
+              ondragstart="onDragStart(event, '${blk.id}')"
+              ondragend="onDragEnd(event)"
+              title="${blk.tooltip}"
+            >
+              <div class="block-item-top">
+                <div class="block-item-left">
+                  <div class="slot-block-icon">${blk.icon}</div>
+                  <div style="min-width:0;">
+                    <div class="slot-block-name">${blk.name}</div>
+                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${catTitle}</div>
+                  </div>
+                </div>
+                ${
+                  isPlaced
+                    ? `<span class="tag-chip" style="background:var(--emerald-bg);color:var(--emerald);">Étape ${placedIdx + 1}</span>`
+                    : `<span class="tag-chip ${isCloud ? 'tag-cloud' : 'tag-local'}">${isCloud ? 'Cloud' : 'On-Prem'}</span>`
+                }
+              </div>
+
+              <div class="block-tooltip">${blk.tooltip}</div>
+
+              <div class="block-metrics">
+                <span>⏱ ${blk.latency >= 10000 ? `${blk.latency / 1000}s` : `${blk.latency} ms`} &nbsp;·&nbsp; 💶 ${blk.cost} €/m</span>
+                <span style="font-family:inherit;font-size:11px;font-weight:600;color:${isSelected ? 'var(--accent-text)' : 'var(--text-muted)'};">
+                  ${isPlaced ? 'Retirer' : isSelected ? 'Cliquer une étape ↑' : 'Glisser / Cliquer'}
+                </span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function resetWiresAndProd() {
+      for (let i = 0; i <= 3; i++) {
+        const w = document.getElementById(`wire-${i}`);
+        w.classList.remove('wire-pass', 'wire-fail');
+      }
+      const prod = document.getElementById('node-prod');
+      prod.style.borderColor = 'var(--border-subtle)';
+      prod.style.boxShadow = 'none';
+      const sub = document.getElementById('prod-status-label');
+      sub.textContent = 'En attente';
+      sub.style.color = 'var(--text-muted)';
+
+      const orb = document.getElementById('packet-orb');
+      orb.style.opacity = '0';
+      orb.classList.remove('orb-pass', 'orb-fail');
+    }
+
+    function hidePostMortem() {
+      document.getElementById('postmortem-panel').classList.remove('visible');
+      state.failingSlotIdx = null;
+    }
+
+    function renderAll() {
+      renderMissionPills();
+      renderBrief();
+      renderTelemetry();
+      renderSlots();
+      renderToolboxFilters();
+      renderToolbox();
+    }
+
+    /**
+     * =========================================================================
+     * 6. INTERACTIONS : DRAG & DROP + CLIC-POUR-PLACER
+     * =========================================================================
+     */
+    let draggedId = null;
+
+    function onDragStart(e, id) {
+      if (state.isSimulating) {
+        e.preventDefault();
+        return;
+      }
+      draggedId = id;
+      state.selectedBlockId = null;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', id);
+      e.currentTarget.classList.add('is-dragging');
+      SoundFX.click();
+    }
+
+    function onDragEnd(e) {
+      e.currentTarget.classList.remove('is-dragging');
+      draggedId = null;
+      document.querySelectorAll('.arch-slot').forEach((s) => s.classList.remove('drag-over'));
+    }
+
+    function initSlotListeners() {
+      for (let i = 0; i < 3; i++) {
+        const slotEl = document.getElementById(`slot-${i}`);
+
+        slotEl.addEventListener('dragover', (e) => {
+          if (state.isSimulating) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          slotEl.classList.add('drag-over');
+        });
+
+        slotEl.addEventListener('dragleave', () => slotEl.classList.remove('drag-over'));
+
+        slotEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          slotEl.classList.remove('drag-over');
+          if (state.isSimulating) return;
+          const id = e.dataTransfer.getData('text/plain') || draggedId;
+          if (id) placeBlock(id, i);
+        });
+
+        slotEl.addEventListener('click', () => {
+          if (state.isSimulating) return;
+          if (state.selectedBlockId) {
+            placeBlock(state.selectedBlockId, i);
+          } else if (state.slots[i]) {
+            removeSlot(i);
+          } else {
+            showToast('Sélectionnez une brique dans la palette ci-dessous.', 'info');
+          }
+        });
+
+        slotEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            slotEl.click();
+          }
+        });
+      }
+    }
+
+    function onToolboxClick(blockId) {
+      if (state.isSimulating) return;
+      const existing = state.slots.indexOf(blockId);
+      if (existing !== -1) {
+        removeSlot(existing);
+        return;
+      }
+      state.selectedBlockId = state.selectedBlockId === blockId ? null : blockId;
+      SoundFX.click();
+      renderSlots();
+      renderToolbox();
+    }
+
+    function placeBlock(blockId, slotIdx) {
+      const prevIdx = state.slots.indexOf(blockId);
+      if (prevIdx !== -1) state.slots[prevIdx] = null;
+
+      state.slots[slotIdx] = blockId;
+      state.selectedBlockId = null;
+      resetWiresAndProd();
+      hidePostMortem();
+      SoundFX.place();
+
+      const blk = findBlock(blockId);
+      appendLog('EDIT', `Étape ${slotIdx + 1} ← « ${blk.name} » (${blk.latency}ms, ${blk.cost}€/m).`);
+      renderTelemetry();
+      renderSlots();
+      renderToolbox();
+    }
+
+    function removeSlot(slotIdx) {
+      if (state.isSimulating) return;
+      const bId = state.slots[slotIdx];
+      if (!bId) return;
+      const blk = findBlock(bId);
+      state.slots[slotIdx] = null;
+      state.selectedBlockId = null;
+      resetWiresAndProd();
+      hidePostMortem();
+      SoundFX.remove();
+      appendLog('EDIT', `Étape ${slotIdx + 1} vidée (« ${blk.name} » retirée).`);
+      renderTelemetry();
+      renderSlots();
+      renderToolbox();
+    }
+
+    function setFilter(cat) {
+      state.activeFilter = cat;
+      SoundFX.click();
+      renderToolboxFilters();
+      renderToolbox();
+    }
+
+    function selectMission(idx) {
+      if (state.isSimulating) return;
+      state.missionIdx = idx;
+      state.slots = [null, null, null];
+      state.selectedBlockId = null;
+      state.activeFilter = 'all';
+      state.hintCursor = 0;
+      document.getElementById('hint-callout').classList.remove('visible');
+      resetWiresAndProd();
+      hidePostMortem();
+      SoundFX.click();
+
+      const m = currentMission();
+      clearConsole();
+      setConsoleStatus('IDLE', 'idle');
+      appendLog('INIT', `${m.title}`, 'log-brand');
+      appendLog('SLA ', `Cibles -> Latence ≤ ${m.targets.maxLatency}ms | Budget ≤ ${m.targets.maxCost}€/m | ${m.targets.secLabel}`, 'log-info');
+      appendLog('WAIT', 'Assemblez les 3 étapes puis cliquez sur « SIMULER EN PROD ».');
+
+      renderAll();
+    }
+
+    function resetMission() {
+      if (state.isSimulating) return;
+      state.slots = [null, null, null];
+      state.selectedBlockId = null;
+      resetWiresAndProd();
+      hidePostMortem();
+      SoundFX.remove();
+      clearConsole();
+      setConsoleStatus('IDLE', 'idle');
+      appendLog('RESET', 'Pipeline réinitialisé. Prêt pour un nouvel assemblage.');
+      renderTelemetry();
+      renderSlots();
+      renderToolbox();
+    }
+
+    function showHint() {
+      if (state.isSimulating) return;
+      const m = currentMission();
+      let idx = state.hintCursor % m.hints.length;
+      for (let i = 0; i < 3; i++) {
+        const blk = state.slots[i] ? findBlock(state.slots[i]) : null;
+        if (!blk || blk.cat !== SLOT_TEMPLATES[i].cat || blk.tier === 'trap') {
+          idx = i;
+          break;
+        }
+      }
+      document.getElementById('hint-text').textContent = m.hints[idx];
+      document.getElementById('hint-callout').classList.add('visible');
+      state.hintCursor = (idx + 1) % m.hints.length;
+      SoundFX.click();
+    }
+
+    /**
+     * =========================================================================
+     * 7. MOTEUR DE SIMULATION ANIMÉ & POST-MORTEM / DÉBRIEFING
+     * =========================================================================
+     */
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function centerInStage(el) {
+      const stage = document.getElementById('pipeline-stage').getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      return {
+        x: rect.left - stage.left + rect.width / 2,
+        y: rect.top - stage.top + rect.height / 2,
+      };
+    }
+
+    function placeOrb(el, instant = false) {
+      const orb = document.getElementById('packet-orb');
+      const pt = centerInStage(el);
+      if (instant) {
+        orb.style.transition = 'none';
+        orb.style.left = `${pt.x}px`;
+        orb.style.top = `${pt.y}px`;
+        void orb.offsetWidth;
+        orb.style.transition = '';
+      } else {
+        orb.style.left = `${pt.x}px`;
+        orb.style.top = `${pt.y}px`;
+      }
+      orb.style.opacity = '1';
+    }
+
+    function setSimButtons(running) {
+      document.getElementById('btn-simulate').disabled = running;
+      document.getElementById('btn-reset').disabled = running;
+      document.getElementById('btn-hint').disabled = running;
+      document.getElementById('btn-simulate-text').textContent = running ? 'SIMULATION EN COURS...' : 'SIMULER EN PROD';
+    }
+
+    function showPostMortem(slotIdx, pmData) {
+      state.failingSlotIdx = slotIdx;
+      document.getElementById('pm-headline').textContent = pmData.headline;
+      document.getElementById('pm-cause').textContent = pmData.cause;
+      document.getElementById('pm-impact').textContent = pmData.impact;
+      document.getElementById('pm-reflex').textContent = pmData.reflex;
+      document.getElementById('postmortem-panel').classList.add('visible');
+    }
+
+    async function runSimulation() {
+      if (state.isSimulating) return;
+
+      // Vérifier que les 3 étapes sont remplies
+      const missing = [];
+      state.slots.forEach((id, i) => {
+        if (!id) missing.push(i);
+      });
+      if (missing.length > 0) {
+        SoundFX.error();
+        showToast(`Placez encore ${missing.length} brique(s) pour compléter le pipeline.`, 'warn');
+        missing.forEach((idx) => {
+          const el = document.getElementById(`slot-${idx}`);
+          el.classList.add('slot-warn-pulse');
+          setTimeout(() => el.classList.remove('slot-warn-pulse'), 1000);
+        });
+        return;
+      }
+
+      state.isSimulating = true;
+      state.selectedBlockId = null;
+      state.attempts[state.missionIdx] += 1;
+      renderBrief();
+      renderSlots();
+      renderToolbox();
+      resetWiresAndProd();
+      hidePostMortem();
+      setSimButtons(true);
+
+      const m = currentMission();
+      const orb = document.getElementById('packet-orb');
+      const clientEl = document.getElementById('node-client');
+      const prodEl = document.getElementById('node-prod');
+
+      clearConsole();
+      setConsoleStatus('RUNNING', 'run');
+      appendLog('00.0s', `Déploiement test : ${m.shortTitle}`, 'log-brand');
+      appendLog('00.1s', 'Requête émise depuis [CLIENT / INPUT]...', 'log-info');
+
+      placeOrb(clientEl, true);
+      SoundFX.step(0);
+      await sleep(360);
+
+      let totalLatency = 0;
+      let totalCost = 0;
+      let suboptimalCount = 0;
+      let elapsed = 0.5;
+      const chosenBlocks = [];
+
+      // Parcours Étape 1 -> Étape 2 -> Étape 3
+      for (let i = 0; i < 3; i++) {
+        const slotEl = document.getElementById(`slot-${i}`);
+        const wireEl = document.getElementById(`wire-${i}`);
+        const tpl = SLOT_TEMPLATES[i];
+        const blk = findBlock(state.slots[i]);
+        chosenBlocks.push(blk);
+
+        slotEl.classList.add('slot-sim-active');
+        placeOrb(slotEl);
+        SoundFX.step(i + 1);
+        await sleep(540);
+
+        const ts = `0${elapsed.toFixed(1)}s`;
+        elapsed += 0.5;
+
+        // 1. Mauvaise catégorie dans le slot
+        if (blk.cat !== tpl.cat) {
+          slotEl.classList.remove('slot-sim-active');
+          slotEl.classList.add('slot-fail');
+          wireEl.classList.add('wire-fail');
+          orb.classList.add('orb-fail');
+          SoundFX.error();
+          setConsoleStatus('INCIDENT', 'fail');
+          appendLog(ts, `✗ ERREUR PIPELINE : « ${blk.name} » mal positionnée à l'${tpl.shortLabel}.`, 'log-err');
+
+          showPostMortem(i, {
+            headline: `Erreur d'assemblage à l'${tpl.shortLabel} (${tpl.title})`,
+            cause: `La brique « ${blk.name} » ne remplit pas le rôle attendu pour l'étape « ${tpl.title} ».`,
+            impact: 'Le flux de données ne peut pas être routé correctement dans le pipeline applicatif.',
+            reflex: `Utilisez le filtre « ${tpl.title} » dans la palette pour choisir un composant dédié à cette étape.`,
+          });
+          endSim();
+          return;
+        }
+
+        // 2. Brique piège / faille de production
+        if (blk.tier === 'trap') {
+          slotEl.classList.remove('slot-sim-active');
+          slotEl.classList.add('slot-fail');
+          wireEl.classList.add('wire-fail');
+          orb.classList.add('orb-fail');
+          SoundFX.error();
+          setConsoleStatus('INCIDENT', 'fail');
+          appendLog(ts, `✗ ALERTE PROD sur « ${blk.name} » : ${blk.postMortem.headline}`, 'log-err');
+          appendLog(`0${(elapsed + 0.1).toFixed(1)}s`, `→ ${blk.postMortem.cause}`, 'log-warn');
+
+          showPostMortem(i, blk.postMortem);
+          endSim();
+          return;
+        }
+
+        // Succès sur le nœud
+        totalLatency += blk.latency;
+        totalCost += blk.cost;
+        if (blk.tier === 'suboptimal') suboptimalCount++;
+
+        slotEl.classList.remove('slot-sim-active');
+        slotEl.classList.add('slot-pass');
+        wireEl.classList.add('wire-pass');
+        appendLog(ts, `✓ ${blk.name} — ${blk.latency}ms · ${blk.cost}€/m validé`, 'log-ok');
+        await sleep(240);
+      }
+
+      // Dernier saut vers [PRODUCTION]
+      const finalWire = document.getElementById('wire-3');
+      placeOrb(prodEl);
+      SoundFX.step(3);
+      await sleep(500);
+
+      const finalTs = `0${elapsed.toFixed(1)}s`;
+
+      // Contrôle global SLA
+      if (totalLatency > m.targets.maxLatency || totalCost > m.targets.maxCost) {
+        finalWire.classList.add('wire-fail');
+        orb.classList.add('orb-fail');
+        SoundFX.error();
+        setConsoleStatus('SLA BREACH', 'fail');
+        appendLog(finalTs, `✗ ÉCHEC SLA : ${totalLatency}ms / ${totalCost}€/m hors contraintes.`, 'log-err');
+        showPostMortem(1, {
+          headline: 'Contraintes SLA ou FinOps dépassées',
+          cause: `Votre pipeline totalise ${totalLatency} ms (max ${m.targets.maxLatency} ms) et ${totalCost} €/m (max ${m.targets.maxCost} €/m).`,
+          impact: 'L’architecture fonctionne techniquement mais ne tient pas les engagements métier de performance ou de budget.',
+          reflex: 'Remplacez le composant le plus lourd par une alternative plus sobre et relancez la simulation.',
+        });
+        endSim();
+        return;
+      }
+
+      // VICTOIRE EN PRODUCTION !
+      finalWire.classList.add('wire-pass');
+      orb.classList.add('orb-pass');
+      prodEl.style.borderColor = 'var(--emerald)';
+      prodEl.style.boxShadow = '0 0 24px rgba(16, 185, 129, 0.35)';
+      const prodSub = document.getElementById('prod-status-label');
+      prodSub.textContent = 'En ligne ✓';
+      prodSub.style.color = 'var(--emerald)';
+
+      SoundFX.victory();
+      launchConfetti();
+
+      // Calcul du Rang (S = optimal + marge confortable, A = valide mais perfectible ou 2e essai, B = >=3 essais avec compromis)
+      const tries = state.attempts[state.missionIdx];
+      let rank = 'S';
+      if (suboptimalCount > 0) {
+        rank = tries <= 2 ? 'A' : 'B';
+      } else if (tries === 2) {
+        rank = 'A';
+      } else if (tries >= 3) {
+        rank = 'B';
+      }
+
+      const latMargin = Math.max(0, (m.targets.maxLatency - totalLatency) / m.targets.maxLatency);
+      const costMargin = Math.max(0, (m.targets.maxCost - totalCost) / m.targets.maxCost);
+      const score = Math.round((rank === 'S' ? 900 : rank === 'A' ? 750 : 620) + latMargin * 150 + costMargin * 150);
+
+      // Sauvegarde du meilleur rang/score dans localStorage
+      const prev = state.progress[m.id];
+      if (!prev || rankOrder[rank] > rankOrder[prev.rank] || (rank === prev.rank && score > prev.score)) {
+        state.progress[m.id] = { rank, latency: totalLatency, cost: totalCost, score };
+        saveStorage();
+      }
+
+      setConsoleStatus('DEPLOYED', 'pass');
+      appendLog(finalTs, `✓ [PROD] Architecture déployée ! (${totalLatency}ms · ${totalCost}€/mois)`, 'log-ok');
+      appendLog(`0${(elapsed + 0.2).toFixed(1)}s`, `★ Débriefing débloqué — Rang ${rank} (${score} pts)`, 'log-brand');
+
+      renderMissionPills();
+      endSim();
+
+      // Ouvre le modal Débriefing d'Architecte après une courte pause d'appréciation
+      await sleep(550);
+      openDebriefModal(m, rank, score, totalLatency, totalCost, chosenBlocks, suboptimalCount > 0);
+    }
+
+    function endSim() {
+      state.isSimulating = false;
+      setSimButtons(false);
+      renderSlots();
+      renderToolbox();
+    }
+
+    /**
+     * =========================================================================
+     * 8. MODALS : DÉBRIEFING D'ARCHITECTE & CARNET DE LEÇONS
+     * =========================================================================
+     */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openDebriefModal(mission, rank, score, latency, cost, chosenBlocks, isSuboptimal) {
+      const emblem = document.getElementById('debrief-rank-emblem');
+      emblem.className = `rank-emblem ${rank}`;
+      document.getElementById('debrief-rank-letter').textContent = rank;
+      document.getElementById('debrief-title').textContent = mission.title;
+      document.getElementById('debrief-subtitle').textContent =
+        rank === 'S'
+          ? `Score : ${score} pts · Architecture optimale prête pour la production`
+          : isSuboptimal
+            ? `Score : ${score} pts · Valide en prod — une brique plus sobre permet d'atteindre le Rang S`
+            : `Score : ${score} pts · Architecture validée — réussissez du 1er coup pour le Rang S`;
+
+      // 1. Tableau Cible vs Résultat
+      const tbody = document.getElementById('debrief-table-body');
+      tbody.innerHTML = `
+        <tr>
+          <td><strong>⏱ Latence totale</strong></td>
+          <td class="font-mono">≤ ${mission.targets.maxLatency} ms</td>
+          <td class="font-mono" style="font-weight:700;color:var(--emerald);">${latency} ms</td>
+          <td><span class="kpi-pill ok">Validé</span></td>
+        </tr>
+        <tr>
+          <td><strong>💶 Budget mensuel</strong></td>
+          <td class="font-mono">≤ ${mission.targets.maxCost} €/mois</td>
+          <td class="font-mono" style="font-weight:700;color:var(--emerald);">${cost} €/mois</td>
+          <td><span class="kpi-pill ok">FinOps OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>🛡 ${mission.targets.secTitle}</strong></td>
+          <td class="font-mono">${mission.targets.secLabel}</td>
+          <td style="font-weight:700;color:var(--emerald);">100% Conforme</td>
+          <td><span class="kpi-pill ok">Audité ✓</span></td>
+        </tr>
+      `;
+
+      // 2. La Leçon Clé
+      document.getElementById('debrief-lesson-text').textContent = mission.keyLesson;
+
+      // 3. Bénéfices Concrets (ROI)
+      document.getElementById('debrief-benefits').innerHTML = mission.benefits
+        .map(
+          (b) => `
+          <div class="benefit-card">
+            <strong>✓ ${b.title}</strong>
+            <span>${b.desc}</span>
+          </div>`
+        )
+        .join('');
+
+      // 4. Anatomie de votre Architecture Gagnante
+      document.getElementById('debrief-anatomy').innerHTML = chosenBlocks
+        .map(
+          (blk, idx) => `
+          <div class="anatomy-item">
+            <span class="anatomy-step">0${idx + 1}</span>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:700;">${blk.icon} ${blk.name} <span class="font-mono" style="font-size:11px;color:var(--text-muted);font-weight:500;">(${blk.latency}ms · ${blk.cost}€/m)</span></div>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">${blk.whyWorks}</div>
+            </div>
+          </div>`
+        )
+        .join('');
+
+      // 5. Boutons d'action
+      const hasNext = state.missionIdx < MISSIONS.length - 1;
+      const optimizeBtn =
+        rank !== 'S'
+          ? `<button type="button" class="btn btn-ghost" onclick="optimizeForRankS()">✨ Optimiser pour le Rang S</button>`
+          : `<button type="button" class="btn btn-ghost" onclick="openNotebookModal()">📘 Mon Carnet (${Object.keys(state.progress).length}/3)</button>`;
+
+      const primaryBtn = hasNext
+        ? `<button type="button" class="btn btn-primary" onclick="closeModal('modal-debrief'); selectMission(${state.missionIdx + 1});">Mission suivante →</button>`
+        : `<button type="button" class="btn btn-primary" onclick="closeModal('modal-debrief'); openNotebookModal();">Voir le Bilan Final 🏆</button>`;
+
+      document.getElementById('debrief-footer').innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${optimizeBtn}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${primaryBtn}
+        </div>
+      `;
+
+      openModal('modal-debrief');
+    }
+
+    function optimizeForRankS() {
+      closeModal('modal-debrief');
+      // Remet le compteur d'essais de la mission à 0 pour permettre de viser le Rang S
+      state.attempts[state.missionIdx] = 0;
+      resetMission();
+      showToast('Mode Optimisation Rang S activé : choisissez les briques les plus sobres du 1er coup !', 'info');
+    }
+
+    function openNotebookModal() {
+      const unlocked = Object.keys(state.progress).length;
+      const subEl = document.getElementById('notebook-summary-sub');
+      subEl.textContent =
+        unlocked === MISSIONS.length
+          ? 'Félicitations ! Vous avez débloqué les 3 principes clés d’architecture IA & Production.'
+          : `${unlocked} / ${MISSIONS.length} leçons débloquées — Terminez toutes les missions pour compléter votre fiche mémo.`;
+
+      const list = document.getElementById('notebook-list');
+      list.innerHTML = MISSIONS.map((m, idx) => {
+        const rec = state.progress[m.id];
+        if (!rec) {
+          return `
+            <div class="notebook-item locked">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">🔒 Mission ${m.number} — Verrouillée</div>
+                  <div style="font-size:15px;font-weight:700;margin-top:2px;">${m.title}</div>
+                  <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">Validez cette architecture en simulation pour débloquer la leçon clé et les bénéfices ROI.</div>
+                </div>
+                <button type="button" class="btn btn-ghost no-print" onclick="closeModal('modal-notebook'); selectMission(${idx});">
+                  Jouer Mission ${m.number} →
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="notebook-item">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--emerald);">✓ Mission ${m.number} validée · ${rec.latency}ms · ${rec.cost}€/mois</div>
+                <div style="font-size:15px;font-weight:800;margin-top:2px;">${m.title}</div>
+              </div>
+              <span class="pill-rank ${rec.rank === 'S' ? 'rank-s' : ''}" style="font-size:12px;padding:4px 10px;">Rang ${rec.rank}</span>
+            </div>
+            <div class="lesson-callout" style="padding:12px 14px;">
+              <p style="font-size:13px;">${m.keyLesson}</p>
+            </div>
+            <div class="notebook-benefits">
+              ${m.benefits.map((b) => `<span class="notebook-chip">✓ ${b.title}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      openModal('modal-notebook');
+    }
+
+    function buildShareableSummary() {
+      const unlocked = MISSIONS.filter((m) => state.progress[m.id]);
+      if (unlocked.length === 0) {
+        return "⚡ Je teste le simulateur d'architecture « Build & Simulate — Tech Arena » d'Oussama Haddouche : IA Souveraine, FinOps & Gouvernance Agentique !";
+      }
+      const lines = [
+        `🏛️ Bilan d'Architecte — Build & Simulate (Tech Arena · Oussama Haddouche)`,
+        `Progression : ${unlocked.length}/${MISSIONS.length} architectures validées en production`,
+        '',
+      ];
+      unlocked.forEach((m) => {
+        const rec = state.progress[m.id];
+        lines.push(`✅ ${m.shortTitle} [Rang ${rec.rank} · ${rec.latency}ms · ${rec.cost}€/mois]`);
+        lines.push(`   ↳ ${m.keyLesson}`);
+      });
+      return lines.join('\n');
+    }
+
+    /**
+     * =========================================================================
+     * 9. INITIALISATION & ÉCOUTEURS D'ÉVÉNEMENTS
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      applyThemeAndSoundUI();
+      initSlotListeners();
+
+      // Bascule Thème Sombre / Clair
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyThemeAndSoundUI();
+        saveStorage();
+        SoundFX.click();
+      });
+
+      // Bascule Effets Sonores
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        SoundFX.setEnabled(!SoundFX.isEnabled());
+        applyThemeAndSoundUI();
+        saveStorage();
+        if (SoundFX.isEnabled()) SoundFX.click();
+      });
+
+      // Actions principales
+      document.getElementById('btn-simulate').addEventListener('click', runSimulation);
+      document.getElementById('btn-reset').addEventListener('click', resetMission);
+      document.getElementById('btn-hint').addEventListener('click', showHint);
+      document.getElementById('btn-close-hint').addEventListener('click', () => {
+        document.getElementById('hint-callout').classList.remove('visible');
+      });
+
+      // Bouton correction rapide depuis le Post-Mortem
+      document.getElementById('btn-fix-slot').addEventListener('click', () => {
+        if (state.failingSlotIdx !== null) {
+          removeSlot(state.failingSlotIdx);
+        }
+      });
+
+      // Carnet de Leçons / Bilan Final
+      document.getElementById('btn-open-notebook').addEventListener('click', () => {
+        SoundFX.click();
+        openNotebookModal();
+      });
+
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
+        copyToClipboard(buildShareableSummary(), 'Synthèse copiée ! Prête pour LinkedIn ou vos notes.');
+      });
+
+      document.getElementById('btn-print-summary').addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('btn-cta-contact').addEventListener('click', () => {
+        const msg = `Bonjour Oussama, j'ai complété ${Object.keys(state.progress).length}/3 missions sur Build & Simulate (Tech Arena) et je souhaite échanger sur un sujet d'architecture IA / Production.`;
+        copyToClipboard(msg, 'Message de prise de contact copié ! Redirection vers la section Contact prête.');
+      });
+
+      // Fermeture des modals au clic sur l'arrière-plan ou touche Échap
+      ['modal-debrief', 'modal-notebook'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal('modal-debrief');
+          closeModal('modal-notebook');
+        }
+      });
+
+      // Lancement Mission 1
+      selectMission(0);
+    });
+  </script>
+</body>
+</html>
