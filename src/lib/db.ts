@@ -6,10 +6,9 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function makePrismaClient() {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    throw new Error("DATABASE_URL n'est pas défini dans les variables d'environnement.");
-  }
+  const url =
+    process.env.DATABASE_URL ||
+    "mysql://portfolio_user:portfoliosecret@127.0.0.1:3307/portfolio";
   const adapter = new PrismaMariaDb(url);
   return new PrismaClient({ adapter });
 }
