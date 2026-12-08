@@ -2,134 +2,122 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface HeaderProps {
-  lang: "FR" | "EN";
-  onLanguageChange: (lang: "FR" | "EN") => void;
+  lang?: "FR" | "EN";
 }
 
-export default function Header({ lang, onLanguageChange }: HeaderProps) {
+export default function Header({ lang: propLang }: HeaderProps) {
+  const context = useLanguage();
+  const currentLang = propLang || context.lang;
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const t = {
     FR: {
       alert:
-        "Coach en mathématiques & Ingénieur logiciel · Penser juste, coder propre",
-      talkCta: "RÉSERVER UN APPEL",
-      consultation: "PRENDRE RDV",
+        "Digital Solutions Architect & AI Consultant · Pensée stratégique, solutions concrètes",
+      consultation: "RÉSERVER UN APPEL",
       nav: {
-        coaching: "Math Coaching",
-        qcm: "Moteur QCM",
-        computing: "Sciences Info",
+        services: "Services",
         projects: "Projets",
-        certs: "Certifications",
-        cv: "Parcours",
+        about: "À propos",
         blog: "Blog",
         contact: "Contact",
       },
     },
     EN: {
-      alert: "Math Coach & Software Engineer · Think sharp, code clean",
-      talkCta: "LET'S TALK",
+      alert:
+        "Digital Solutions Architect & AI Consultant · Strategic thinking, concrete solutions",
       consultation: "BOOK A CALL",
       nav: {
-        coaching: "Math Coaching",
-        qcm: "MCQ Engine",
-        computing: "Computing",
+        services: "Services",
         projects: "Projects",
-        certs: "Certifications",
-        cv: "Background",
+        about: "About",
         blog: "Blog",
         contact: "Contact",
       },
     },
-  }[lang];
+  }[currentLang];
 
-  // Les ancres pointent maintenant vers de vraies sections de la page d'accueil :
-  // #coaching, #computing, #projects (plateforme QCM), #certs, #parcours, #contact
   const links = [
-    { href: "/#coaching", label: t.nav.coaching },
-    { href: "/qcm", label: t.nav.qcm },
-    { href: "/#computing", label: t.nav.computing },
+    { href: "/#services", label: t.nav.services },
     { href: "/#projects", label: t.nav.projects },
-    { href: "/#certs", label: t.nav.certs },
-    { href: "/#parcours", label: t.nav.cv },
+    { href: "/#parcours", label: t.nav.about },
     { href: "/blog", label: t.nav.blog },
     { href: "/#contact", label: t.nav.contact },
   ];
 
   return (
     <header className="sticky top-0 z-50 w-full font-sans">
-      {/* LEVEL 1: orange -> red announcement bar */}
-      <div className="bg-gradient-to-r from-brand-orange via-brand-orange to-brand-red text-white py-2.5 px-4 text-xs font-bold tracking-wide">
+      <div className="border-b border-line bg-surface/85 py-1.5 px-4 text-[9px] font-medium tracking-wide text-muted backdrop-blur-xl">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 truncate">
             <span className="truncate">{t.alert}</span>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <Link
-              href="/#contact"
-              className="hidden sm:inline-block px-4 py-1.5 rounded-md bg-brand-blue hover:bg-blue-700 text-white text-[11px] font-black uppercase tracking-wider transition shadow-sm"
-            >
-              {t.talkCta}
-            </Link>
-
-            <div className="bg-white/20 hover:bg-white/30 rounded-md p-0.5 transition">
+            <div className="rounded-md border border-line bg-surface2 p-0.5 transition">
               <ThemeToggle />
             </div>
 
-            <div className="inline-flex rounded-md bg-black/25 p-0.5 text-[11px]">
-              {(["FR", "EN"] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => onLanguageChange(l)}
-                  className={`px-2 py-0.5 rounded font-black transition ${
-                    lang === l
-                      ? "bg-white text-brand-red shadow"
-                      : "text-white/80 hover:text-white"
-                  }`}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
+            {/* Language Switcher with active state & persistent sync */}
+            <LanguageSwitcher variant="topbar" />
           </div>
         </div>
       </div>
 
-      {/* LEVEL 2: clean navigation */}
-      <div className="bg-surface/95 backdrop-blur border-b border-line">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      <div className="mx-1 sm:mx-2 rounded-b-2xl border-x border-b border-line bg-surface/85 shadow-[0_12px_35px_rgba(0,0,0,0.12)] backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
+            <Image
+              src="/logo-haddouche.png"
+              alt="Logo Oussama Haddouche"
+              width={40}
+              height={40}
+              priority
+              className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 object-contain"
+            />
             <div className="flex flex-col">
-              <span className="font-black text-lg tracking-tight text-ink leading-none">
-                MOHAMED HADDOUCHE
+              <span className="font-black text-sm sm:text-base tracking-tight text-ink leading-none">
+                OUSSAMA HADDOUCHE
               </span>
-              <span className="text-[10px] font-extrabold text-brand-orange tracking-wider uppercase mt-1">
-                Math Coach &bull; Software Engineer
+              <span className="text-[8px] sm:text-[9px] font-bold text-violet-700 dark:text-violet-300 tracking-wide uppercase mt-1">
+                Digital Solutions Architect &bull; AI Consultant
               </span>
             </div>
           </Link>
 
-          <nav className="hidden xl:flex items-center gap-7 text-[13px] font-extrabold text-ink">
-            {links.map((l) => (
-              <Link
-                key={l.label}
-                href={l.href}
-                className="relative py-1 hover:text-brand-red transition after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:w-0 after:bg-brand-red after:transition-all hover:after:w-full"
-              >
-                {l.label}
-              </Link>
-            ))}
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-[11px] font-semibold text-muted">
+            {links.map((l) => {
+              const isActive = l.href === "/blog" && pathname.startsWith("/blog");
+
+              return (
+                <Link
+                  key={l.label}
+                  href={l.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative py-1 transition after:absolute after:-bottom-2 after:left-0 after:h-0.5 after:w-full after:origin-left after:bg-gradient-to-r after:from-[#7c3aed] after:to-[#d946ef] after:transition-transform ${
+                    isActive
+                      ? "text-violet-700 after:scale-x-100 dark:text-violet-300"
+                      : "text-muted after:scale-x-0 hover:text-violet-700 hover:after:scale-x-100 dark:hover:text-violet-300"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-3">
             <Link
               href="/#contact"
-              className="px-5 py-2.5 rounded-lg border-2 border-ink text-ink hover:bg-brand-red hover:border-brand-red hover:text-white text-xs font-black uppercase tracking-wider transition-all"
+              className="hidden sm:inline-flex px-4 py-2 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:brightness-110 text-[10px] font-black uppercase tracking-wide transition-all shadow-[0_4px_20px_rgba(168,85,247,0.3)]"
             >
               {t.consultation}
             </Link>
@@ -137,7 +125,7 @@ export default function Header({ lang, onLanguageChange }: HeaderProps) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2 rounded-lg bg-surface2 text-ink border border-line"
+              className="lg:hidden p-2 rounded-lg bg-surface2 text-ink border border-line"
               aria-label="Menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -164,14 +152,14 @@ export default function Header({ lang, onLanguageChange }: HeaderProps) {
       </div>
 
       {mobileMenuOpen && (
-        <div className="xl:hidden bg-surface border-b border-line px-6 py-5">
+        <div className="lg:hidden mx-1 sm:mx-2 rounded-b-2xl bg-surface border-x border-b border-line px-6 py-5 backdrop-blur-xl">
           <nav className="flex flex-col gap-3 text-sm font-bold text-ink">
             {links.map((l) => (
               <Link
                 key={l.label}
                 href={l.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="hover:text-brand-red"
+                className="hover:text-violet-700 dark:hover:text-violet-300"
               >
                 {l.label}
               </Link>
