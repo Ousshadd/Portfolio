@@ -5,9 +5,9 @@ import BlogHubClient from "@/components/blog/BlogHubClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Blog & Didactique | Mohamed Haddouche",
+  title: "Blog",
   description:
-    "Articles didactiques en mathématiques (Lycée & 1Bac SM) et tutoriels d'ingénierie logicielle moderne.",
+    "Articles, retours d'expérience et analyses autour de l'architecture logicielle, de l'IA et de l'ingénierie numérique.",
 };
 
 // Fonction utilitaire externe : évite l'appel direct d'une fonction impure dans le rendu du composant
@@ -19,25 +19,29 @@ function isRecentArticle(createdAt: Date, maxDays = 14): boolean {
   return diffDays < maxDays;
 }
 
-export default async function BlogHubPage() {
-  const [articles, categories] = await Promise.all([
-    prisma.article.findMany({
-      where: { published: true },
-      include: {
-        category: {
-          include: {
-            pillar: true,
-          },
+async function getPublishedArticles() {
+  return prisma.article.findMany({
+    where: { published: true },
+    include: {
+      category: {
+        include: {
+          pillar: true,
         },
       },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.category.findMany({
-      orderBy: { titleFr: "asc" },
-    }),
-  ]);
+    },
+    orderBy: { createdAt: "desc" },
+  });
+}
 
-  const articlesFr = articles.map((a) => ({
+export default async function BlogHubPage() {
+  let articles: Awaited<ReturnType<typeof getPublishedArticles>> = [];
+  try {
+    articles = await getPublishedArticles();
+  } catch (error) {
+    console.error("[BlogHubPage] Database query failed:", error);
+  }
+
+  const articlesFr = articles.map((a, index) => ({
     id: a.id,
     slug: a.slug,
     title: a.titleFr,
@@ -46,11 +50,13 @@ export default async function BlogHubPage() {
     pillarSlug: a.category.pillar.slug,
     categorySlug: a.category.slug,
     createdAt: a.createdAt.toISOString(),
+    readingTimeMinutes: index === 0 ? 7 : undefined,
     isNew: isRecentArticle(a.createdAt),
     isFeatured: a.slug.includes("contraposee"),
+    presentation: index === 0 ? ("llm" as const) : undefined,
   }));
 
-  const articlesEn = articles.map((a) => ({
+  const articlesEn = articles.map((a, index) => ({
     id: a.id,
     slug: a.slug,
     title: a.titleEn || a.titleFr,
@@ -59,21 +65,16 @@ export default async function BlogHubPage() {
     pillarSlug: a.category.pillar.slug,
     categorySlug: a.category.slug,
     createdAt: a.createdAt.toISOString(),
+    readingTimeMinutes: index === 0 ? 7 : undefined,
     isNew: isRecentArticle(a.createdAt),
     isFeatured: a.slug.includes("contraposee"),
-  }));
-
-  const categoryOptions = categories.map((c) => ({
-    slug: c.slug,
-    nameFr: c.titleFr,
-    nameEn: c.titleEn,
+    presentation: index === 0 ? ("llm" as const) : undefined,
   }));
 
   return (
     <BlogHubClient
       articlesFr={articlesFr}
       articlesEn={articlesEn}
-      categories={categoryOptions}
     />
   );
 }
