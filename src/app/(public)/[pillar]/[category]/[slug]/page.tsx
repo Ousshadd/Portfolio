@@ -9,6 +9,8 @@ import {
 } from "@/types/content";
 import ArticleClientView from "@/components/article/ArticleClientView";
 
+export const dynamic = "force-dynamic";
+
 /**
  * Cached fetcher shared between generateMetadata and ArticlePage.
  * React cache ensures the DB query only executes once per request.
@@ -39,7 +41,7 @@ export async function generateMetadata({
 
   if (!article) {
     return {
-      title: "Article non trouvé | Mohamed Haddouche",
+      title: "Article non trouvé | Oussama Haddouche",
     };
   }
 
@@ -51,7 +53,7 @@ export async function generateMetadata({
   ogImageUrl.searchParams.set("category", article.category.titleFr);
 
   return {
-    title: `${article.titleFr} | Mohamed Haddouche`,
+    title: `${article.titleFr} | Oussama Haddouche`,
     description: article.excerptFr ?? undefined,
     openGraph: {
       title: article.titleFr,
