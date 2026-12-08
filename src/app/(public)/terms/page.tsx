@@ -14,7 +14,7 @@ const CONTENT = {
     sections: [
       {
         title: "1. Éditeur de la Plateforme",
-        desc: "Cette plateforme est conçue, développée et maintenue par Mohamed Haddouche, enseignant titulaire de mathématiques au Maroc et ingénieur logiciel.",
+        desc: "Cette plateforme est conçue, développée et maintenue par Oussama Haddouche, Digital Solutions Architect & AI Consultant.",
       },
       {
         title: "2. Propriété Intellectuelle & Didactique",
@@ -40,7 +40,7 @@ const CONTENT = {
     sections: [
       {
         title: "1. Platform Ownership",
-        desc: "This platform is built, authored, and maintained by Mohamed Haddouche, certified mathematics teacher in Morocco and software engineer.",
+        desc: "This platform is built, authored, and maintained by Oussama Haddouche, Digital Solutions Architect & AI Consultant.",
       },
       {
         title: "2. Intellectual Property",
