@@ -47,7 +47,7 @@ export const authOptions: NextAuthOptions = {
 
         return {
           id: "admin-1",
-          name: "Mohamed",
+          name: "Oussama",
           email: expectedEmail,
           role: "admin",
         };
