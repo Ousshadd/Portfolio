@@ -17,34 +17,37 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://mhaddouche.com"),
   title: {
-    default: "Mohamed Haddouche | Math Coach & Software Engineer",
-    template: "%s | Mohamed Haddouche",
+    default: "Oussama Haddouche | Digital Solutions Architect & AI Consultant",
+    template: "%s | Oussama Haddouche",
   },
   description:
-    "Coaching en mathématiques (Lycée, 1Bac SM) et ingénierie logicielle : cours, QCM interactifs et tutoriels.",
+    "Digital Solutions Architect & AI Consultant : conception d'architectures modernes, intégration IA et solutions logicielles performantes.",
+  icons: {
+    icon: "/logo-haddouche.png",
+  },
   keywords: [
-    "Math Coach",
+    "Digital Solutions Architect",
+    "AI Consultant",
     "Software Engineer",
-    "Didactique Mathématique",
     "Next.js",
-    "Tronc Commun",
-    "1Bac SM",
-    "QCM Didactique",
+    "Full-Stack",
+    "Cloud Architecture",
+    "AI Integration",
   ],
   openGraph: {
     type: "website",
-    siteName: "Mohamed Haddouche",
+    siteName: "Oussama Haddouche",
     locale: "fr_FR",
     url: "/",
-    title: "Mohamed Haddouche | Math Coach & Software Engineer",
+    title: "Oussama Haddouche | Digital Solutions Architect & AI Consultant",
     description:
-      "Coaching en mathématiques (Lycée, 1Bac SM) et ingénierie logicielle : cours, QCM interactifs et tutoriels.",
+      "Digital Solutions Architect & AI Consultant : conception d'architectures modernes, intégration IA et solutions logicielles performantes.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mohamed Haddouche | Math Coach & Software Engineer",
+    title: "Oussama Haddouche | Digital Solutions Architect & AI Consultant",
     description:
-      "Coaching en mathématiques (Lycée, 1Bac SM) et ingénierie logicielle : cours, QCM interactifs et tutoriels.",
+      "Digital Solutions Architect & AI Consultant : conception d'architectures modernes, intégration IA et solutions logicielles performantes.",
   },
 };
 
@@ -59,12 +62,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+      <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-200">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
         >
           {children}
         </ThemeProvider>
