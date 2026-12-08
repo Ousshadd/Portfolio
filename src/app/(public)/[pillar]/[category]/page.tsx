@@ -9,6 +9,8 @@ import {
 } from "@/types/content";
 import ArticleCard from "@/components/cards/ArticleCard";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params,
   searchParams,
