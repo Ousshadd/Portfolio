@@ -73,10 +73,10 @@ export async function GET(req: NextRequest) {
         }}
       >
         <span style={{ color: "#e2e8f0", fontSize: "22px", fontWeight: 700 }}>
-          Mohamed Haddouche
+          Oussama Haddouche
         </span>
         <span style={{ color: "#ea580c", fontSize: "18px", fontWeight: 600 }}>
-          Math Coach &bull; Software Engineer
+          Digital Solutions Architect &bull; AI Consultant
         </span>
       </div>
     </div>,
