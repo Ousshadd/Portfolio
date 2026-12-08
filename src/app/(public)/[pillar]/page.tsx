@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { type PillarPageProps, resolveLocale } from "@/types/content";
 import PillarClientView from "@/components/pillars/PillarClientView";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params,
   searchParams,
