@@ -27,33 +27,33 @@ export default function LanguageToggle({
 
   return (
     <div
-      className={`inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-0.5 text-xs font-semibold ${className}`}
+      className={`inline-flex h-9 items-center rounded-lg border border-slate-200 bg-slate-100 p-[3px] text-[11px] font-black tracking-wide shadow-sm dark:border-slate-800 dark:bg-slate-950 ${className}`}
       role="group"
       aria-label="Language selection"
     >
       <button
         type="button"
-        onClick={() => switchLanguage("en")}
-        aria-pressed={currentLang === "en"}
-        className={`px-2.5 py-1 rounded-md transition-all ${
-          currentLang === "en"
-            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm"
-            : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
-        }`}
-      >
-        EN
-      </button>
-      <button
-        type="button"
         onClick={() => switchLanguage("fr")}
         aria-pressed={currentLang === "fr"}
-        className={`px-2.5 py-1 rounded-md transition-all ${
+        className={`h-7 min-w-8 rounded-md px-2 transition-all ${
           currentLang === "fr"
-            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm"
-            : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+            ? "bg-violet-600 text-white shadow-[0_2px_8px_rgba(124,58,237,0.35)]"
+            : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
         }`}
       >
         FR
+      </button>
+      <button
+        type="button"
+        onClick={() => switchLanguage("en")}
+        aria-pressed={currentLang === "en"}
+        className={`h-7 min-w-8 rounded-md px-2 transition-all ${
+          currentLang === "en"
+            ? "bg-violet-600 text-white shadow-[0_2px_8px_rgba(124,58,237,0.35)]"
+            : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+        }`}
+      >
+        EN
       </button>
     </div>
   );
