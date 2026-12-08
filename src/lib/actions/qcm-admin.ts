@@ -46,7 +46,6 @@ export async function createQuestion(data: CreateQuestionInput) {
   });
 
   revalidatePath("/admin/qcm/questions");
-  revalidatePath("/qcm");
 }
 
 export async function deleteQuestion(id: string) {
@@ -55,5 +54,4 @@ export async function deleteQuestion(id: string) {
   });
 
   revalidatePath("/admin/qcm/questions");
-  revalidatePath("/qcm");
 }
