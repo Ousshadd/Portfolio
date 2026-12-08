@@ -26,8 +26,8 @@ export default function ArticleCard({ article, langSuffix }: ArticleCardProps) {
             {formattedDate}
           </time>
           {article.youtubeUrl && (
-            <span className="inline-flex items-center gap-1 rounded bg-red-50 dark:bg-red-950/50 px-2 py-0.5 text-red-600 dark:text-red-400 font-sans font-medium text-[11px]">
-              <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+            <span className="inline-flex items-center gap-1 rounded bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 text-blue-600 dark:text-blue-400 font-sans font-medium text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
               Video
             </span>
           )}
