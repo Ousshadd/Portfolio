@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import BlogHubClient from "@/components/blog/BlogHubClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -33,15 +33,57 @@ async function getPublishedArticles() {
   });
 }
 
-export default async function BlogHubPage() {
-  let articles: Awaited<ReturnType<typeof getPublishedArticles>> = [];
+function parseTags(tags: string | null): string[] {
+  if (!tags) return [];
   try {
-    articles = await getPublishedArticles();
-  } catch (error) {
-    console.error("[BlogHubPage] Database query failed:", error);
+    const parsed = JSON.parse(tags);
+    return Array.isArray(parsed)
+      ? parsed.filter((tag): tag is string => typeof tag === "string")
+      : [];
+  } catch {
+    return [];
   }
+}
 
-  const articlesFr = articles.map((a, index) => ({
+function parseAuthors(
+  authors: string | null,
+): { initials: string; name: string }[] | undefined {
+  if (!authors) return undefined;
+  try {
+    const parsed = JSON.parse(authors);
+    if (!Array.isArray(parsed)) return undefined;
+    const validAuthors = parsed.filter(
+      (author): author is { initials: string; name: string } =>
+        typeof author === "object" &&
+        author !== null &&
+        typeof author.initials === "string" &&
+        typeof author.name === "string",
+    );
+    return validAuthors.length > 0 ? validAuthors : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const articleOrder = [
+  "llm-local-sans-gpu",
+  "gouvernance-systemes-information",
+  "architectures-cloud-performance-couts",
+];
+
+export default async function BlogHubPage() {
+  const articles = (await getPublishedArticles()).sort(
+    (a, b) => {
+      const aIndex = articleOrder.indexOf(a.slug);
+      const bIndex = articleOrder.indexOf(b.slug);
+      return (
+        (aIndex === -1 ? articleOrder.length : aIndex) -
+        (bIndex === -1 ? articleOrder.length : bIndex)
+      );
+    },
+  );
+
+  const articlesFr = articles.map((a) => ({
     id: a.id,
     slug: a.slug,
     title: a.titleFr,
@@ -50,13 +92,20 @@ export default async function BlogHubPage() {
     pillarSlug: a.category.pillar.slug,
     categorySlug: a.category.slug,
     createdAt: a.createdAt.toISOString(),
-    readingTimeMinutes: index === 0 ? 7 : undefined,
+    tags: parseTags(a.tags),
+    readingTimeMinutes: a.readingTimeMinutes ?? undefined,
+    authors: parseAuthors(a.authors) ?? undefined,
+    bannerIcon:
+      a.category.slug === "governance"
+        ? ("network" as const)
+        : a.category.slug === "cloud"
+          ? ("cloud" as const)
+          : undefined,
     isNew: isRecentArticle(a.createdAt),
     isFeatured: a.slug.includes("contraposee"),
-    presentation: index === 0 ? ("llm" as const) : undefined,
   }));
 
-  const articlesEn = articles.map((a, index) => ({
+  const articlesEn = articles.map((a) => ({
     id: a.id,
     slug: a.slug,
     title: a.titleEn || a.titleFr,
@@ -65,10 +114,17 @@ export default async function BlogHubPage() {
     pillarSlug: a.category.pillar.slug,
     categorySlug: a.category.slug,
     createdAt: a.createdAt.toISOString(),
-    readingTimeMinutes: index === 0 ? 7 : undefined,
+    tags: parseTags(a.tags),
+    readingTimeMinutes: a.readingTimeMinutes ?? undefined,
+    authors: parseAuthors(a.authors) ?? undefined,
+    bannerIcon:
+      a.category.slug === "governance"
+        ? ("network" as const)
+        : a.category.slug === "cloud"
+          ? ("cloud" as const)
+          : undefined,
     isNew: isRecentArticle(a.createdAt),
     isFeatured: a.slug.includes("contraposee"),
-    presentation: index === 0 ? ("llm" as const) : undefined,
   }));
 
   return (

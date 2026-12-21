@@ -40,6 +40,9 @@ model Article {
   excerptFr   String?  @db.Text
   contentEn   String   @db.LongText // Markdown + LaTeX (English)
   contentFr   String   @db.LongText // Markdown + LaTeX (French)
+  tags        String?  @db.Text
+  readingTimeMinutes Int?
+  authors     String?  @db.Text
   youtubeUrl  String?
   published   Boolean  @default(true)
   categoryId  String

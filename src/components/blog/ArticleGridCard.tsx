@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  BrainCircuit,
   CheckCircle2,
   Cloud,
   Clock3,
@@ -42,7 +41,6 @@ export interface ArticleCardData {
     initials: string;
     name: string;
   }[];
-  presentation?: "llm";
 }
 
 /* ------------------------------------------------------------------ */
@@ -60,7 +58,6 @@ export default function ArticleGridCard({
 }: ArticleGridCardProps) {
   const href = `/${article.pillarSlug}/${article.categorySlug}/${article.slug}`;
   const readingTime = article.readingTimeMinutes;
-  const isLlmCard = article.presentation === "llm";
   const isFr = lang === "FR";
 
   const formattedDate = article.createdAt
@@ -75,96 +72,6 @@ export default function ArticleGridCard({
     name: "Oussama Haddouche",
     role: "Digital Solutions Architect & AI Consultant",
   };
-  const featuredTitle = isFr
-    ? "LLM local sans GPU : retour d'architecture"
-    : "Local LLM without a GPU: an architecture review";
-  const featuredBodyTitle = isFr
-    ? "Déployer un LLM local sans GPU en production"
-    : "Deploying a local LLM without a GPU in production";
-  const featuredExcerpt = isFr
-    ? "Découvrez comment orchestrer un grand modèle de langage en local sans carte graphique dédiée, grâce aux architectures quantifiées."
-    : "Learn how to orchestrate a large language model locally without a dedicated graphics card, using quantized architectures.";
-
-  /* LLM-featured hero card */
-  if (isLlmCard) {
-    return (
-      <article className="group flex h-full min-h-[420px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-purple-500/40 dark:border-white/[0.08] dark:bg-[#181520] dark:shadow-none">
-        {/* Thumbnail ~45% */}
-        <div className="relative h-48 shrink-0 overflow-hidden bg-gradient-to-r from-[#181520] via-[#29113f] to-[#7c3aed] p-6">
-          <div
-            className="absolute inset-0 opacity-[0.12]"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle, #ffffff 1px, transparent 1px)",
-              backgroundSize: "16px 16px",
-            }}
-          />
-          <div className="absolute left-5 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-slate-950/70 text-slate-100">
-            <LockKeyhole className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div className="relative z-10 pt-8">
-            <div className="text-[9px] font-black uppercase tracking-[0.08em] text-violet-300">
-              {isFr ? "IA souveraine" : "Sovereign AI"}
-            </div>
-            <Link
-              href={href}
-              className="mt-2 block max-w-[66%] text-lg font-black leading-[1.12] text-white"
-            >
-              {featuredTitle}
-            </Link>
-          </div>
-          <div className="absolute right-5 top-1/2 z-10 flex h-20 w-20 -translate-y-1/2 flex-col items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white backdrop-blur-md">
-            <BrainCircuit className="h-8 w-8 text-fuchsia-200" aria-hidden="true" />
-            <span className="mt-1 text-[9px] font-black">IA &amp; RAG</span>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className="flex flex-1 flex-col justify-between p-6">
-          <div>
-            <div className="mb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.08em] text-muted">
-              <span className="text-violet-700 dark:text-violet-300">
-                {isFr ? "IA souveraine" : "Sovereign AI"}
-              </span>
-              <span className="text-muted">
-                • 🕒 {readingTime ?? 7} MIN
-              </span>
-            </div>
-            <h2 className="text-xl font-bold leading-[1.16] text-ink">
-              <Link
-                href={href}
-                className="transition-colors hover:text-violet-700 dark:hover:text-violet-300"
-              >
-                {featuredBodyTitle}
-              </Link>
-            </h2>
-            <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-muted">
-              {featuredExcerpt}
-            </p>
-          </div>
-
-          {/* Footer */}
-          <div className="mt-4 border-t border-line pt-4">
-            <div className="mb-3 flex items-center gap-2">
-              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-violet-700 to-fuchsia-500 text-[8px] font-black text-white">
-                OH
-              </div>
-              <span className="text-[11px] font-bold text-ink">
-                {isFr ? "Par O. Haddouche" : "By O. Haddouche"}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2 text-[10px] font-bold text-muted">
-              {["#LLM", "#FastAPI", "#RAG"].map((tag) => (
-                <span key={tag} className="rounded-full bg-surface2 px-2 py-1">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </article>
-    );
-  }
 
   /* Standard article card */
   return (

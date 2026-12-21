@@ -18,81 +18,6 @@ type BlogFilter =
   | "ARCHITECTURE_DATA"
   | "PRODUCTION_FINOPS";
 
-const supplementalArticlesByLanguage: Record<"FR" | "EN", ArticleCardData[]> = {
-  FR: [
-    {
-      id: "supplemental-governance-si",
-      slug: "gouvernance-systemes-information",
-      title: "Gouvernance des systèmes d'information",
-      excerpt:
-        "Alignez le SI sur les objectifs métier, renforcez la conformité et maîtrisez les risques grâce à une gouvernance IT claire.",
-      categoryTitle: "GOUVERNANCE DES SI",
-      pillarSlug: "computing",
-      categorySlug: "governance",
-      bannerIcon: "network",
-      author: {
-        name: "O. Haddouche",
-        role: "Digital Solutions Architect & AI Consultant",
-      },
-      tags: ["#Gouvernance", "#SI", "#Architecture"],
-      linkable: false,
-    },
-    {
-      id: "supplemental-cloud-architecture",
-      slug: "architectures-cloud-performance-couts",
-      title: "Architectures Cloud : performance et maîtrise des coûts",
-      excerpt:
-        "Optimisez les performances et le scaling de vos architectures Cloud tout en pilotant les dépenses avec une approche FinOps.",
-      categoryTitle: "CLOUD",
-      pillarSlug: "computing",
-      categorySlug: "cloud",
-      bannerIcon: "cloud",
-      authors: [
-        { initials: "OH", name: "O. Haddouche" },
-        { initials: "AE", name: "Adnane ELHARTI" },
-      ],
-      tags: ["#Cloud", "#FinOps", "#Architecture"],
-      linkable: false,
-    },
-  ],
-  EN: [
-    {
-      id: "supplemental-governance-si",
-      slug: "gouvernance-systemes-information",
-      title: "Information Systems Governance",
-      excerpt:
-        "Align IT with business goals, strengthen compliance, and manage risk through clear IT governance.",
-      categoryTitle: "IT GOVERNANCE",
-      pillarSlug: "computing",
-      categorySlug: "governance",
-      bannerIcon: "network",
-      author: {
-        name: "O. Haddouche",
-        role: "Digital Solutions Architect & AI Consultant",
-      },
-      tags: ["#Governance", "#IT", "#Architecture"],
-      linkable: false,
-    },
-    {
-      id: "supplemental-cloud-architecture",
-      slug: "architectures-cloud-performance-couts",
-      title: "Cloud Architectures: Performance and Cost Control",
-      excerpt:
-        "Optimize performance and scaling while controlling cloud spend with a practical FinOps approach.",
-      categoryTitle: "CLOUD",
-      pillarSlug: "computing",
-      categorySlug: "cloud",
-      bannerIcon: "cloud",
-      authors: [
-        { initials: "OH", name: "O. Haddouche" },
-        { initials: "AE", name: "Adnane ELHARTI" },
-      ],
-      tags: ["#Cloud", "#FinOps", "#Architecture"],
-      linkable: false,
-    },
-  ],
-};
-
 function matchesArticleFilter(
   article: ArticleCardData,
   filter: Exclude<BlogFilter, "ALL">,
@@ -111,12 +36,11 @@ function matchesArticleFilter(
   switch (filter) {
     case "SOVEREIGN_AI":
       return (
-        article.presentation === "llm" ||
         searchText.includes("ia souveraine") ||
         searchText.includes("sovereign ai")
       );
     case "RAG_LLM":
-      return article.presentation === "llm" || /\b(rag|llm)\b/i.test(searchText);
+      return /\b(rag|llm)\b/i.test(searchText);
     case "ARCHITECTURE_DATA":
       return (
         article.bannerIcon === "network" ||
@@ -155,19 +79,10 @@ export default function BlogHubClient({
   const [selectedCategory, setSelectedCategory] = useState<BlogFilter>("ALL");
 
   const articles = isFr ? articlesFr : articlesEn;
-  const supplementalArticles = supplementalArticlesByLanguage[lang].filter(
-    (supplementalArticle) =>
-      !articles.some(
-        (article) =>
-          article.slug === supplementalArticle.slug ||
-          article.title === supplementalArticle.title,
-      ),
-  );
-  const allArticles = [...articles, ...supplementalArticles];
   const filteredArticles =
     selectedCategory === "ALL"
-      ? allArticles
-      : allArticles.filter((article) =>
+      ? articles
+      : articles.filter((article) =>
           matchesArticleFilter(article, selectedCategory),
         );
 

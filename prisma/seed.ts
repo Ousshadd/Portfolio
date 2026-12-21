@@ -2,7 +2,18 @@ import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
-const adapter = new PrismaMariaDb(process.env.DATABASE_URL!);
+declare const process: { env: Record<string, string | undefined> };
+
+
+const url = new URL(process.env.DATABASE_URL!);
+const adapter = new PrismaMariaDb({
+  host: url.hostname,
+  port: Number(url.port || 4000),
+  user: decodeURIComponent(url.username),
+  password: decodeURIComponent(url.password),
+  database: url.pathname.replace(/^\//, ""),
+  ssl: { rejectUnauthorized: true },
+});
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
@@ -146,75 +157,195 @@ async function main() {
             descriptionFr:
               "Protocoles de défense réseau, implémentations cryptographiques et authentification sécurisée.",
           },
+          {
+            slug: "governance",
+            titleEn: "IT Governance",
+            titleFr: "Gouvernance des SI",
+            descriptionEn:
+              "IT governance, compliance, risk management, and digital transformation.",
+            descriptionFr:
+              "Gouvernance informatique, conformité, maîtrise des risques et transformation numérique.",
+          },
+          {
+            slug: "cloud",
+            titleEn: "Cloud Architecture",
+            titleFr: "Architecture Cloud",
+            descriptionEn:
+              "Cloud platforms, performance engineering, FinOps, and resilient architectures.",
+            descriptionFr:
+              "Plateformes Cloud, ingénierie des performances, FinOps et architectures résilientes.",
+          },
         ],
       },
     },
   });
 
-  // 5. Seed Starter Articles (Bilingual)
-  const mathForAi = await prisma.category.findUnique({
-    where: { slug: "math-for-ai" },
-  });
+  // 5. Seed Blog Articles (Bilingual)
+  const aiCategory = await prisma.category.findUnique({ where: { slug: "ai" } });
+  const governanceCategory = await prisma.category.findUnique({ where: { slug: "governance" } });
+  const cloudCategory = await prisma.category.findUnique({ where: { slug: "cloud" } });
 
-  if (mathForAi) {
+  if (aiCategory) {
     await prisma.article.create({
       data: {
-        slug: "gradient-descent-derivation",
-        categoryId: mathForAi.id,
-        youtubeUrl: "https://www.youtube.com/watch?v=IHZwWFHWa-w",
-        titleEn: "Mathematical Foundations of Gradient Descent",
-        titleFr: "Fondements Mathématiques de la Descente de Gradient",
-        excerptEn:
-          "Multivariable calculus derivation of the gradient descent optimization rule used in neural networks.",
+        slug: "llm-local-sans-gpu",
+        categoryId: aiCategory.id,
+        published: true,
+        titleFr: "LLM local sans GPU",
+        titleEn: "Running a Local LLM without a GPU",
         excerptFr:
-          "Dérivation en calcul différentiel à plusieurs variables de la règle de descente de gradient.",
-        contentEn: `
-### Introduction
-
-In machine learning, we optimize parameters $\\theta$ by iteratively minimizing an objective loss function $J(\\theta)$.
-
-The gradient vector contains all first-order partial derivatives:
-
-$$ \\nabla J(\\theta) = \\begin{bmatrix} \\frac{\\partial J}{\\partial \\theta_0} \\\\ \\frac{\\partial J}{\\partial \\theta_1} \\\\ \\vdots \\\\ \\frac{\\partial J}{\\partial \\theta_n} \\end{bmatrix} $$
-
-### The Update Rule
-
-Given a learning rate $\\eta > 0$, parameter adjustments follow the steepest descent direction:
-
-$$ \\theta_{t+1} = \\theta_t - \\eta \\nabla J(\\theta_t) $$
-
-\`\`\`python
-def gradient_descent(x_start: float, lr: float, epochs: int) -> float:
-    x = x_start
-    for _ in range(epochs):
-        grad = 2 * x  # derivative of f(x) = x^2
-        x = x - lr * grad
-    return x
-\`\`\`
-`,
+          "Découvrez une architecture LLM locale sans GPU dédiée, adaptée aux contraintes de souveraineté, de coût et de sécurité.",
+        excerptEn:
+          "Explore a local LLM architecture without a dedicated GPU, designed for sovereignty, cost control, and security.",
+        tags: JSON.stringify(["#LLM", "#RAG", "#IA souveraine"]),
+        readingTimeMinutes: 7,
         contentFr: `
-### Introduction
+## Pourquoi déployer un LLM local ?
 
-En apprentissage automatique, nous optimisons les paramètres $\\theta$ en minimisant de manière itérative une fonction de perte $J(\\theta)$.
+Un déploiement local peut conserver les données sensibles dans l'organisation, réduire la dépendance aux API publiques et rendre les coûts de production plus prévisibles.
 
-Le vecteur gradient regroupe l'ensemble des dérivées partielles du premier ordre :
+## Architecture proposée
 
-$$ \\nabla J(\\theta) = \\begin{bmatrix} \\frac{\\partial J}{\\partial \\theta_0} \\\\ \\frac{\\partial J}{\\partial \\theta_1} \\\\ \\vdots \\\\ \\frac{\\partial J}{\\partial \\theta_n} \\end{bmatrix} $$
+- Modèle quantifié exécuté sur Ollama ou un runtime compatible.
+- API FastAPI avec validation des entrées et quotas.
+- Corpus privé indexé dans une base vectorielle.
+- RAG déterministe avec citations obligatoires.
+- Journalisation des versions, des requêtes et des sources.
 
-### Règle de Mise à Jour
+## Dimensionnement sans GPU
 
-Pour un taux d'apprentissage $\\eta > 0$, l'actualisation des paramètres suit la direction de plus grande pente descendante :
+Commencez avec un modèle compact adapté à la mémoire disponible. Mesurez le débit, la latence, la qualité des réponses et la consommation CPU/RAM avant toute mise en production. Prévoyez un mode de repli ou une file d'attente pour absorber les pics.
 
-$$ \\theta_{t+1} = \\theta_t - \\eta \\nabla J(\\theta_t) $$
+## Garde-fous
 
-\`\`\`python
-def descente_gradient(x_depart: float, lr: float, iterations: int) -> float:
-    x = x_depart
-    for _ in range(iterations):
-        grad = 2 * x  # dérivée de f(x) = x^2
-        x = x - lr * grad
-    return x
-\`\`\`
+La souveraineté ne se résume pas à héberger le modèle sur place : elle exige également le contrôle des données, des dépendances, des journaux, des mises à jour et des accès.
+`,
+        contentEn: `
+## Why run a local LLM?
+
+A local deployment can keep sensitive data inside the organization, reduce reliance on public APIs, and make production costs more predictable.
+
+## Proposed architecture
+
+- Quantized model running through Ollama or a compatible runtime.
+- FastAPI service with input validation and quotas.
+- Private corpus indexed in a vector database.
+- Deterministic RAG with mandatory citations.
+- Logging for model versions, requests, and sources.
+
+## Sizing without a GPU
+
+Start with a compact model that fits the available memory. Measure throughput, latency, answer quality, and CPU/RAM usage before production. Include a fallback mode or queue to absorb usage spikes.
+
+## Guardrails
+
+Sovereignty is not just local hosting: it also requires control over data, dependencies, logs, updates, and access.
+`,
+      },
+    });
+  }
+
+  if (governanceCategory) {
+    await prisma.article.create({
+      data: {
+        slug: "gouvernance-systemes-information",
+        categoryId: governanceCategory.id,
+        published: true,
+        titleFr: "Gouvernance des systèmes d'information",
+        titleEn: "Information Systems Governance",
+        excerptFr:
+          "Alignez le SI sur les objectifs métier, renforcez la conformité et maîtrisez les risques grâce à une gouvernance IT claire.",
+        excerptEn:
+          "Align IT with business goals, strengthen compliance, and manage risk through clear IT governance.",
+        tags: JSON.stringify(["#Gouvernance", "#SI", "#Architecture"]),
+        readingTimeMinutes: 6,
+        contentFr: `
+## Une gouvernance alignée sur la valeur
+
+La gouvernance des systèmes d'information définit qui décide, quels risques sont acceptés et comment les capacités numériques soutiennent les objectifs métier.
+
+## Cadres essentiels
+
+- COBIT pour la gouvernance IT et les responsabilités.
+- ITIL pour l'exploitation des services.
+- PMO pour le pilotage portefeuille et les arbitrages.
+- Référentiels de sécurité et de conformité adaptés au contexte.
+
+## Mise en oeuvre
+
+Commencez par cartographier les décisions, les propriétaires, les flux critiques et les risques. Installez des indicateurs, des revues régulières et des mécanismes d'escalade. L'objectif est une gouvernance légère, traçable et actionnable.
+`,
+        contentEn: `
+## Governance aligned with value
+
+Information systems governance defines decision ownership, acceptable risks, and how digital capabilities support business objectives.
+
+## Core frameworks
+
+- COBIT for IT governance and accountability.
+- ITIL for service operations.
+- PMO for portfolio steering and prioritization.
+- Security and compliance frameworks appropriate to the context.
+
+## Implementation
+
+Start by mapping decisions, owners, critical flows, and risks. Establish indicators, regular reviews, and escalation mechanisms. The goal is lightweight, auditable, and actionable governance.
+`,
+      },
+    });
+  }
+
+  if (cloudCategory) {
+    await prisma.article.create({
+      data: {
+        slug: "architectures-cloud-performance-couts",
+        categoryId: cloudCategory.id,
+        published: true,
+        titleFr: "Architectures Cloud : performance et maîtrise des coûts",
+        titleEn: "Cloud Architectures: Performance and Cost Control",
+        excerptFr:
+          "Optimisez les performances et le scaling de vos architectures Cloud tout en pilotant les dépenses avec une approche FinOps.",
+        excerptEn:
+          "Optimize performance and scaling while controlling cloud spend with a practical FinOps approach.",
+        tags: JSON.stringify(["#Cloud", "#FinOps", "#Architecture"]),
+        readingTimeMinutes: 8,
+        authors: JSON.stringify([
+          { initials: "OH", name: "O. Haddouche" },
+          { initials: "AE", name: "Adnane ELHARTI" },
+        ]),
+        contentFr: `
+## Concevoir pour le coût et la performance
+
+Une architecture Cloud efficace part des besoins de charge, de disponibilité et de latence. Le dimensionnement doit être piloté par des mesures, pas par des hypothèses.
+
+## Leviers de maîtrise
+
+- Instances adaptées aux profils de charge.
+- Mise à l'échelle automatique avec des limites explicites.
+- Instances Spot ou interruption contrôlée lorsque la criticité le permet.
+- Réseaux, stockage et données optimisés pour les parcours réels.
+- Budgets, alertes et attribution des coûts par équipe ou service.
+
+## FinOps en continu
+
+Mesurez, expliquez les écarts, optimisez et vérifiez les gains. Les choix d'architecture doivent intégrer les coûts récurrents, le coût de sortie des données et le risque opérationnel.
+`,
+        contentEn: `
+## Design for cost and performance
+
+An efficient cloud architecture starts from workload, availability, and latency requirements. Sizing must be driven by measurements rather than assumptions.
+
+## Cost-control levers
+
+- Instances matched to workload profiles.
+- Automatic scaling with explicit limits.
+- Spot instances or controlled interruption where criticality allows.
+- Networks, storage, and data optimized for real usage paths.
+- Budgets, alerts, and cost attribution by team or service.
+
+## Continuous FinOps
+
+Measure, explain variance, optimize, and verify savings. Architecture decisions must include recurring cost, data egress, and operational risk.
 `,
       },
     });

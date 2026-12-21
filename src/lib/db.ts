@@ -6,10 +6,23 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function makePrismaClient() {
-  const url =
+  const databaseUrl =
     process.env.DATABASE_URL ||
     "mysql://portfolio_user:portfoliosecret@127.0.0.1:3307/portfolio";
-  const adapter = new PrismaMariaDb(url);
+  const url = new URL(databaseUrl);
+  const isLocal =
+    url.hostname === "127.0.0.1" ||
+    url.hostname === "localhost" ||
+    url.hostname === "::1";
+
+  const adapter = new PrismaMariaDb({
+    host: url.hostname,
+    port: Number(url.port || (isLocal ? 3307 : 4000)),
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+    database: url.pathname.replace(/^\//, ""),
+    ...(!isLocal ? { ssl: { rejectUnauthorized: true } } : {}),
+  });
   return new PrismaClient({ adapter });
 }
 
