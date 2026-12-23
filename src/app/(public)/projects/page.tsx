@@ -104,17 +104,17 @@ export default async function ProjectsPage({ searchParams }: BasePageProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 space-y-16">
       {/* En-tête */}
-      <header className="max-w-3xl space-y-4">
-        <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-mono font-medium text-blue-400">
+      <header className="max-w-4xl space-y-4 text-left md:mx-auto md:flex md:flex-col md:items-center md:text-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-purple-300/70 bg-purple-100/80 px-3 py-1 text-xs font-mono font-medium text-purple-800 dark:border-purple-500/25 dark:bg-[#221433]/90 dark:text-purple-200 md:self-center">
           <span>&lt;/&gt;</span>
           <span>{isFr ? "Réalisations & Systèmes" : "Works & Systems"}</span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl text-slate-900 dark:text-white">
+        <h1 className="max-w-3xl text-balance text-[clamp(1.6rem,6.8vw,2.15rem)] leading-[1.15] tracking-tight font-extrabold text-slate-900 dark:text-white sm:text-5xl md:mx-auto md:text-center md:text-5xl md:leading-tight">
           {isFr
             ? "Applications, Projets & Algorithmes"
             : "Applications, Projects & Algorithms"}
         </h1>
-        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p className="max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg md:mx-auto md:text-center">
           {isFr
             ? "Sélection de projets techniques développés : applications full-stack, intégrations d'intelligence artificielle locale et outils pédagogiques pour les sciences."
             : "A curated collection of technical systems: full-stack applications, local LLM integrations, and educational technology tools."}
@@ -122,7 +122,7 @@ export default async function ProjectsPage({ searchParams }: BasePageProps) {
       </header>
 
       {/* Grille des réalisations */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="flex flex-wrap justify-center items-stretch gap-6">
         {PROJECTS.map((project) => {
           const title = isFr ? project.titleFr : project.titleEn;
           const desc = isFr ? project.descFr : project.descEn;
@@ -130,37 +130,33 @@ export default async function ProjectsPage({ searchParams }: BasePageProps) {
           return (
             <div
               key={project.id}
-              className={`flex flex-col justify-between rounded-xl border p-6 transition-all hover:-translate-y-1 ${
-                project.featured
-                  ? "border-blue-500/40 bg-blue-950/10 dark:bg-slate-900/60"
-                  : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/40"
-              }`}
+              className="flex h-full w-full flex-col rounded-xl border border-purple-300/70 bg-purple-100/75 p-6 transition-all hover:-translate-y-1 hover:border-purple-500/60 dark:border-purple-500/25 dark:bg-[#221433]/90 dark:hover:border-purple-400/50 md:w-[calc((100%_-_1.5rem)/2)] lg:w-[calc((100%_-_3rem)/3)]"
             >
-              <div className="space-y-4">
+              <div className="flex flex-1 flex-col space-y-4">
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-blue-500 dark:text-blue-400">
+                  <span className="text-purple-700 dark:text-purple-300">
                     {project.category}
                   </span>
                   {project.featured && (
-                    <span className="rounded bg-blue-500/20 px-2 py-0.5 text-[10px] text-blue-400">
+                    <span className="rounded border border-purple-300/80 bg-purple-600/15 px-2 py-0.5 text-[10px] text-purple-800 dark:border-purple-400/20 dark:bg-purple-500/15 dark:text-purple-200">
                       {isFr ? "À la une" : "Featured"}
                     </span>
                   )}
                 </div>
 
-                <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
                   {title}
                 </h2>
 
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-200">
                   {desc}
                 </p>
 
-                <div className="flex flex-wrap gap-1.5 pt-2">
+                <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
                   {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 px-2 py-0.5 text-[11px] font-mono text-slate-600 dark:text-slate-400"
+                      className="rounded border border-purple-200/80 bg-white/80 px-2 py-0.5 text-[11px] font-mono text-purple-900 dark:border-purple-400/20 dark:bg-white/[0.05] dark:text-purple-100/85"
                     >
                       {tag}
                     </span>

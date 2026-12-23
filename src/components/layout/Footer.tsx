@@ -207,7 +207,7 @@ function FooterContent() {
               {t.ctaPrimary}
             </Link>
             <Link
-              href={href("/contact")}
+              href={href("/#contact")}
               className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-7 py-3.5 text-center text-xs font-black uppercase tracking-wider text-white shadow-md shadow-purple-500/20 transition-all hover:brightness-110"
             >
               {t.ctaSecondary}

@@ -1510,6 +1510,7 @@ export default function ProfessionalLandingPage() {
   const { lang } = useLanguage();
 
   const [qcmEmail, setQcmEmail] = useState("");
+  const [openService, setOpenService] = useState<string | null>(null);
   const [interventionId, setInterventionId] = useState("web-cloud");
   const [goalId, setGoalId] = useState("scalable");
   const [activeProjectModal, setActiveProjectModal] = useState<
@@ -1690,7 +1691,7 @@ export default function ProfessionalLandingPage() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-3xl sm:text-4xl font-black">
+            <h2 className="text-[clamp(1.4rem,6vw,1.85rem)] leading-[1.2] tracking-tight text-balance font-black sm:text-4xl">
               {t.metrics.titleStart}{" "}
               <span className="text-brand-orange">
                 {t.metrics.titleHighlight}
@@ -1727,153 +1728,99 @@ export default function ProfessionalLandingPage() {
      
 
       {/* ========================= SERVICES ========================= */}
-      <section id="services" className="order-3 py-20 w-full scroll-mt-20 relative bg-background">
+      <section id="services" className="order-3 w-full scroll-mt-20 relative bg-background py-10 sm:py-12 md:py-20">
         <span id="coaching" className="absolute -top-20" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-3xl mx-auto">
-            <span className="np-eyebrow">{t.services.tag}</span>
-            <h2 className="text-3xl sm:text-5xl font-black text-ink tracking-tight leading-[1.1]">
+          <div className="max-w-3xl text-left md:mx-auto md:text-center">
+            <span className="np-eyebrow text-[11px] tracking-[0.12em]">{t.services.tag}</span>
+            <h2 className="mb-6 text-[clamp(1.45rem,6.4vw,1.95rem)] leading-[1.18] tracking-tight text-balance font-black text-ink sm:text-5xl md:mb-0 md:text-5xl md:leading-[1.1]">
               {t.services.titleStart}{"\u00a0"}
-              <span className="np-highlight">{t.services.titleHighlight}</span>
+              <span className="np-highlight box-decoration-clone">{t.services.titleHighlight}</span>
             </h2>
-            <p className="mt-5 text-sm sm:text-base text-muted leading-relaxed">
-              {t.services.subtitle}
-            </p>
           </div>
 
-          {/* Grille des 5 cartes de services */}
-          <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 pt-3">
-            {t.services.cards.map((s) => (
-              <div
-                key={s.id}
-                id={SERVICE_ANCHOR_IDS[s.id]}
-                className={`np-card np-card-hover relative p-7 sm:p-8 flex flex-col justify-between ${
-                  SERVICE_ANCHOR_IDS[s.id] ? "scroll-mt-28" : ""
-                } ${
-                  s.featured
-                    ? "border-brand-orange ring-1 ring-brand-orange/40 shadow-lg shadow-brand-orange/10"
-                    : ""
-                } ${
-                  s.id === "fullstack-mobile"
-                  ? "lg:col-span-2 lg:col-start-2"
-                    : s.id === "governance-pmo"
-                    ? "lg:col-span-2 lg:col-start-4"
-                      : "lg:col-span-2"
-                }`}
-              >
-                {s.featured && (
-                  <span className="absolute -top-3 left-6 px-3 py-0.5 rounded-full bg-gradient-to-r from-brand-orange to-brand-red text-white text-[10px] font-black uppercase tracking-wider shadow">
-                    {lang === "FR" ? "Haute Demande" : "Core Specialization"}
-                  </span>
-                )}
-
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-brand-orange/30 bg-brand-orange/10 text-brand-orange font-mono font-black text-xs">
+          <div className="mt-5 space-y-2 md:hidden">
+            {t.services.cards.map((s) => {
+              const isOpen = openService === s.id;
+              const anchor =
+                s.id === "ia-onpremise" ? "ia-souveraine" :
+                s.id === "data-bi" ? "big-data-bi" :
+                s.id === "fullstack-mobile" ? "web-mobile" :
+                s.id === "governance-pmo" ? "gouvernance-pmo" : "cloud-devops";
+              return (
+                <div key={s.id} className="rounded-xl border border-line bg-surface">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`service-${s.id}`}
+                    onClick={() => setOpenService(isOpen ? null : s.id)}
+                    className="flex w-full items-center gap-3 px-3 py-3 text-left"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-orange/30 bg-brand-orange/10 text-brand-orange font-mono text-xs font-black">
                       {s.num}
                     </span>
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 dark:bg-orange-950/40 px-2.5 py-1 rounded-md">
-                      {s.badge}
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg sm:text-xl font-black text-ink leading-snug tracking-tight">
-                    {s.title}
-                  </h3>
-
-                  {/* Accroche orientée client (Sous-titre) */}
-                  <div className="mt-4 p-3 rounded-xl bg-surface2 border-l-4 border-brand-red">
-                    <p className="text-xs sm:text-[13px] font-semibold text-ink italic leading-relaxed">
-                      {s.subtitle}
-                    </p>
-                  </div>
-
-                  {/* Livrables & Cas d'usage concrets */}
-                  <div className="mt-5 space-y-2.5">
-                    <span className="text-[10px] font-mono font-black uppercase tracking-wider text-muted block">
-                      {t.services.deliverablesTitle}
-                    </span>
-                    <ul className="space-y-2">
-                      {s.deliverables.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-start gap-2.5 text-xs text-ink font-medium leading-relaxed"
-                        >
-                          <span className="text-brand-red font-black shrink-0 mt-0.5">
-                            ✓
-                          </span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="pt-6 mt-6 border-t border-line flex flex-col">
-                  <Link
-                    href="#contact"
-                    className={
-                      s.featured
-                        ? "np-btn-primary w-full text-center"
-                        : "w-full inline-flex items-center justify-center px-5 py-3 rounded-xl border-2 border-ink text-ink hover:bg-brand-red hover:border-brand-red hover:text-white text-xs font-black uppercase tracking-wider transition"
-                    }
-                  >
-                    {s.cta} &rarr;
-                  </Link>
-                  {s.id === "fullstack-mobile" && (
-                    <Link
-                      href="/blog/build-and-simulate"
-                      className="text-sm font-medium text-[#7c3aed] dark:text-[#a855f7] hover:underline inline-flex items-center gap-1.5 mt-auto pt-4"
-                    >
-                      {lang === "FR"
-                        ? "Tester le simulateur Build & Simulate"
-                        : "Try the Build & Simulate simulator"}{" "}
-                      <span aria-hidden="true">→</span>
-                    </Link>
+                    <span className="min-w-0 flex-1 text-[15px] font-black text-ink sm:text-base">{s.badge}</span>
+                    <span aria-hidden="true" className="text-muted">{isOpen ? "−" : "+"}</span>
+                  </button>
+                  {isOpen && (
+                    <div id={`service-${s.id}`} className="px-3 pb-3 pl-14">
+                      <p className="text-xs leading-relaxed text-muted line-clamp-2">{s.subtitle}</p>
+                      <Link href={`/services#${anchor}`} className="mt-2 inline-flex text-xs font-bold text-violet-700 underline underline-offset-4 dark:text-violet-300">
+                        {lang === "FR" ? "Voir la fiche détaillée" : "View service details"} →
+                      </Link>
+                    </div>
                   )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          {/* Garanties & Engagements */}
-          <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="mt-8 hidden w-full gap-4 md:grid lg:grid-cols-5 xl:gap-6">
+            {t.services.cards.map((s) => {
+              const anchor =
+                s.id === "ia-onpremise" ? "ia-souveraine" :
+                s.id === "data-bi" ? "big-data-bi" :
+                s.id === "fullstack-mobile" ? "web-mobile" :
+                s.id === "governance-pmo" ? "gouvernance-pmo" : "cloud-devops";
+              return (
+                <Link
+                  key={s.id}
+                  href={`/services#${anchor}`}
+                  className="np-card np-card-hover min-w-0 p-5 sm:p-6"
+                >
+                  <span className="text-xs font-mono font-black text-brand-orange">{s.num}</span>
+                  <h3 className="mt-2 text-sm font-black leading-snug text-ink">{s.badge}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-muted line-clamp-2">{s.subtitle}</p>
+                </Link>
+              );
+            })}
+          </div>
+
+          <Link href="/services" className="relative z-10 mt-5 inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-ink transition hover:text-violet-700 md:mx-auto md:flex md:justify-center">
+            <span className="underline underline-offset-4">{lang === "FR" ? "Voir tous les services" : "View all services"}</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+
+          <div className="mt-14 hidden grid-cols-1 md:grid md:grid-cols-3 gap-4">
             {t.services.assurance.map((a) => (
-              <div
-                key={a.title}
-                className="flex items-start gap-3 p-5 rounded-2xl bg-surface2 border border-line"
-              >
-                <span className="shrink-0 flex h-7 w-7 items-center justify-center rounded-full bg-brand-red/10 border border-brand-red/30 text-brand-red text-xs font-black">
-                  ✓
-                </span>
+              <div key={a.title} className="flex items-start gap-3 p-5 rounded-2xl bg-surface2 border border-line">
+                <span className="shrink-0 flex h-7 w-7 items-center justify-center rounded-full bg-brand-red/10 border border-brand-red/30 text-brand-red text-xs font-black">✓</span>
                 <div>
                   <div className="text-sm font-black text-ink">{a.title}</div>
-                  <div className="text-xs text-muted mt-0.5 leading-relaxed">
-                    {a.desc}
-                  </div>
+                  <div className="text-xs text-muted mt-0.5 leading-relaxed">{a.desc}</div>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Bloc d'appel à l'action Services */}
-          <div className="mt-14 np-card border-t-4 border-t-brand-red p-8 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="mt-14 hidden np-card border-t-4 border-t-brand-red p-8 sm:p-10 md:flex md:flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="max-w-xl">
-              <h3 className="text-2xl font-black text-ink tracking-tight">
-                {t.services.ctaTitle}
-              </h3>
-              <p className="mt-2 text-sm text-muted leading-relaxed">
-                {t.services.ctaDesc}
-              </p>
+              <h3 className="text-2xl font-black text-ink tracking-tight">{t.services.ctaTitle}</h3>
+              <p className="mt-2 text-sm text-muted leading-relaxed">{t.services.ctaDesc}</p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-              <Link href="/#contact" className="np-btn-primary">
-                {t.services.ctaPrimary}
-              </Link>
-              <Link
-                href="/#contact"
-                className="inline-flex items-center justify-center rounded-xl border-2 border-brand-orange bg-transparent px-7 py-3.5 text-xs font-black uppercase tracking-widest text-brand-orange transition hover:bg-brand-orange hover:text-white"
-              >
+              <Link href="/#contact" className="np-btn-primary">{t.services.ctaPrimary}</Link>
+              <Link href="/#contact" className="inline-flex items-center justify-center rounded-xl border-2 border-brand-orange bg-transparent px-7 py-3.5 text-xs font-black uppercase tracking-widest text-brand-orange transition hover:bg-brand-orange hover:text-white">
                 {t.services.ctaSecondary}
               </Link>
             </div>
@@ -1895,12 +1842,12 @@ export default function ProfessionalLandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
           {/* En-tête de section */}
           <div className="text-center max-w-3xl mx-auto">
-            <span className="np-eyebrow">{t.parcours.tag}</span>
-            <h2 className="text-3xl sm:text-5xl font-black text-ink tracking-tight leading-[1.15]">
+            <span className="np-eyebrow text-[11px] tracking-[0.12em]">{t.parcours.tag}</span>
+            <h2 className="text-[clamp(1.25rem,5.2vw,1.65rem)] leading-[1.2] tracking-tight text-balance text-center font-black text-ink sm:text-5xl">
               {t.parcours.titleStart}{" "}
-              <span className="np-highlight">{t.parcours.titleHighlight}</span>
+              <span className="np-highlight box-decoration-clone">{t.parcours.titleHighlight}</span>
             </h2>
-            <p className="mt-5 text-sm sm:text-base text-muted leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base sm:mt-5 text-muted leading-relaxed">
               {t.parcours.subtitle}
             </p>
           </div>
@@ -2094,7 +2041,7 @@ export default function ProfessionalLandingPage() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-3xl mx-auto">
             <span className="np-eyebrow">{t.computing.tag}</span>
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.1]">
+            <h2 className="text-[clamp(1.25rem,5.2vw,1.7rem)] leading-[1.2] tracking-tight text-balance font-black sm:text-5xl sm:leading-[1.1]">
               {t.computing.titleStart}{" "}
               <span className="text-brand-orange">
                 {t.computing.titleHighlight}
@@ -2169,11 +2116,11 @@ export default function ProfessionalLandingPage() {
       </section>
 
       {/* ========================= PROJECTS ========================= */}
-      <section id="projects" className="order-6 py-20 bg-background">
+      <section id="projects" className="order-6 py-10 sm:py-12 md:py-20 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-3xl mx-auto">
-            <span className="np-eyebrow">{t.projects.tag}</span>
-            <h2 className="text-3xl sm:text-5xl font-black text-ink tracking-tight leading-[1.1]">
+            <span className="np-eyebrow text-[11px] tracking-[0.12em]">{t.projects.tag}</span>
+            <h2 className="text-[clamp(1.45rem,6.4vw,1.95rem)] leading-[1.18] tracking-tight text-balance font-black text-ink sm:text-5xl md:text-5xl md:leading-[1.1]">
               {t.projects.titleStart}{" "}
               <span className="np-highlight">{t.projects.titleHighlight}</span>.
             </h2>
@@ -2189,11 +2136,11 @@ export default function ProfessionalLandingPage() {
               <span className="h-0.5 w-8 bg-brand-red rounded" />
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-              {t.projects.items.map((item) => (
+            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible">
+              {t.projects.items.slice(0, 3).map((item) => (
                 <div
                   key={item.name}
-                  className="np-card np-card-hover p-7 sm:p-8 flex flex-col justify-between border border-line hover:border-brand-red/50 transition-all group"
+                  className="np-card np-card-hover min-w-[85%] snap-center p-5 sm:p-6 md:min-w-0 flex flex-col justify-between border border-line hover:border-brand-red/50 transition-all group"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
@@ -2216,17 +2163,17 @@ export default function ProfessionalLandingPage() {
                       </div>
                     )}
 
-                    <p className="mt-4 text-xs sm:text-[13px] text-muted leading-relaxed">
+                    <p className="mt-4 text-xs sm:text-[13px] text-muted leading-relaxed line-clamp-2">
                       {item.desc}
                     </p>
                   </div>
 
                   <div className="mt-6 pt-5 border-t border-line">
                     <div className="flex flex-wrap gap-1.5 mb-5">
-                      {item.stack.map((s) => (
+                      {item.stack.slice(0, 2).map((s, index) => (
                         <span
                           key={s}
-                          className="px-2 py-0.5 rounded bg-surface2 border border-line text-[10px] font-mono font-bold text-ink"
+                          className={`px-2 py-0.5 rounded bg-surface2 border border-line text-[10px] font-mono font-bold text-ink ${index === 1 ? "hidden sm:inline-flex" : "inline-flex"}`}
                         >
                           {s}
                         </span>
@@ -2287,6 +2234,10 @@ export default function ProfessionalLandingPage() {
             </div>
           </div>
 
+          <Link href="/projects" className="mt-5 inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-ink underline underline-offset-4 transition hover:text-violet-700 md:mx-auto md:flex md:justify-center">
+            {lang === "FR" ? "Voir tous les projets" : "View all projects"} <span aria-hidden="true">→</span>
+          </Link>
+
           <div className="mt-14 flex flex-col sm:flex-row items-center justify-between gap-5 p-8 rounded-3xl border border-line bg-surface">
             <div>
               <h3 className="text-xl font-black text-ink">
@@ -2320,7 +2271,7 @@ export default function ProfessionalLandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-4">
               <span className="np-eyebrow">{t.diagnostic.tag}</span>
-              <h2 className="text-2xl sm:text-3xl font-black text-ink tracking-tight">
+              <h2 className="text-[clamp(1.25rem,5.2vw,1.7rem)] leading-[1.2] tracking-tight text-balance font-black text-ink sm:text-3xl">
                 {t.diagnostic.titleStart}{" "}
                 <span className="np-highlight">
                   {t.diagnostic.titleHighlight}
@@ -2446,7 +2397,7 @@ export default function ProfessionalLandingPage() {
       >
         <div className="text-center mb-14">
           <span className="np-eyebrow">{t.certs.tag}</span>
-          <h2 className="text-3xl font-black text-ink">
+          <h2 className="text-[clamp(1.25rem,5.2vw,1.7rem)] leading-[1.2] tracking-tight text-balance font-black text-ink sm:text-3xl">
             {t.certs.titleStart}{" "}
             <span className="np-highlight">{t.certs.titleHighlight}</span>
           </h2>

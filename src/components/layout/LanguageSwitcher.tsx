@@ -31,13 +31,13 @@ export default function LanguageSwitcher({
       <div
         role="group"
         aria-label="Language selection"
-        className={`relative z-20 inline-flex items-center rounded-md bg-surface2 p-0.5 text-[11px] font-sans ${className}`}
+        className={`relative z-20 inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-surface2 p-0.5 text-[10px] font-sans md:text-[clamp(0.625rem,0.72vw,0.85rem)] ${className}`}
       >
         <button
           type="button"
           onClick={() => handleSelect("FR")}
           aria-pressed={lang === "FR"}
-          className={`relative z-30 px-2.5 py-0.5 rounded font-black tracking-wider transition-all duration-150 cursor-pointer ${
+          className={`relative z-30 shrink-0 whitespace-nowrap cursor-pointer rounded px-1.5 py-0.5 font-black tracking-wider transition-all duration-150 md:px-[clamp(0.45rem,0.6vw,0.75rem)] md:py-[clamp(0.18rem,0.28vw,0.35rem)] ${
             lang === "FR"
               ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-sm"
               : "text-muted hover:text-ink hover:bg-violet-500/10"
@@ -49,7 +49,7 @@ export default function LanguageSwitcher({
           type="button"
           onClick={() => handleSelect("EN")}
           aria-pressed={lang === "EN"}
-          className={`relative z-30 px-2.5 py-0.5 rounded font-black tracking-wider transition-all duration-150 cursor-pointer ${
+          className={`relative z-30 shrink-0 whitespace-nowrap cursor-pointer rounded px-1.5 py-0.5 font-black tracking-wider transition-all duration-150 md:px-[clamp(0.45rem,0.6vw,0.75rem)] md:py-[clamp(0.18rem,0.28vw,0.35rem)] ${
             lang === "EN"
               ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-sm"
               : "text-muted hover:text-ink hover:bg-violet-500/10"
