@@ -24,6 +24,7 @@ export default function Header({ lang: propLang }: HeaderProps) {
   const t = {
     FR: {
       alert: "Digital Solutions Architect & AI Consultant",
+      desktopTaglineSeparator: " : ",
       desktopTaglineSuffix: "Pensée stratégique, solutions concrètes",
       consultation: "RÉSERVER UN APPEL",
       nav: {
@@ -36,6 +37,7 @@ export default function Header({ lang: propLang }: HeaderProps) {
     },
     EN: {
       alert: "Digital Solutions Architect & AI Consultant",
+      desktopTaglineSeparator: ": ",
       desktopTaglineSuffix: "Strategic thinking, concrete solutions",
       consultation: "BOOK A CALL",
       nav: {
@@ -91,7 +93,7 @@ export default function Header({ lang: propLang }: HeaderProps) {
           <div className="flex min-w-0 flex-1 items-center">
             <p className="min-w-0 flex-1 whitespace-nowrap text-[clamp(0.55rem,2.5vw,0.75rem)] leading-tight md:text-[clamp(0.625rem,0.72vw,0.85rem)] md:font-medium">
               <span>{t.alert}</span>
-              <span className="hidden md:inline"> · {t.desktopTaglineSuffix}</span>
+              <span className="hidden md:inline">{t.desktopTaglineSeparator}{t.desktopTaglineSuffix}</span>
             </p>
           </div>
 
