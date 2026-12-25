@@ -1443,6 +1443,128 @@ const CERT_STYLES = [
   },
 ];
 
+function CertificationLogo({ badge }: { badge: string }) {
+  if (badge === "PY") {
+    return (
+      <div
+        className="mb-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-500/25 bg-blue-500/10"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none">
+          <path
+            d="M11.9 2C8.7 2 7.1 2.9 7.1 4.7V6.2H11.9V7.1H4.5C2.9 7.1 2 8.8 2 11.9C2 15 2.9 16.8 4.5 16.8H6.2V14.2C6.2 12.6 7 11.6 8.5 11.6H14.5C15.9 11.6 16.9 10.6 16.9 9.2V4.7C16.9 2.9 15.3 2 11.9 2Z"
+            fill="#3776AB"
+          />
+          <circle cx="9.4" cy="4.4" r="0.9" fill="#FFFFFF" />
+          <g transform="rotate(180 12 12)">
+            <path
+              d="M11.9 2C8.7 2 7.1 2.9 7.1 4.7V6.2H11.9V7.1H4.5C2.9 7.1 2 8.8 2 11.9C2 15 2.9 16.8 4.5 16.8H6.2V14.2C6.2 12.6 7 11.6 8.5 11.6H14.5C15.9 11.6 16.9 10.6 16.9 9.2V4.7C16.9 2.9 15.3 2 11.9 2Z"
+              fill="#FFD43B"
+            />
+            <circle cx="9.4" cy="4.4" r="0.9" fill="#FFFFFF" />
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  if (badge === "DL") {
+    return (
+      <div
+        className="mb-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-pink-500/25 bg-pink-500/10 text-pink-600 dark:text-pink-400"
+        aria-hidden="true"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="h-7 w-7"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <g strokeOpacity="0.55">
+            <line x1="6.3" y1="7.2" x2="10.2" y2="5.7" />
+            <line x1="6.1" y1="9" x2="10.4" y2="11.1" />
+            <line x1="5.7" y1="9.5" x2="10.8" y2="17.5" />
+            <line x1="5.7" y1="14.5" x2="10.8" y2="6.5" />
+            <line x1="6.1" y1="15" x2="10.4" y2="12.9" />
+            <line x1="6.3" y1="16.8" x2="10.2" y2="18.3" />
+            <line x1="13.8" y1="5.7" x2="17.7" y2="7.2" />
+            <line x1="13.2" y1="6.5" x2="18.3" y2="14.5" />
+            <line x1="13.6" y1="11.1" x2="17.9" y2="9" />
+            <line x1="13.6" y1="12.9" x2="17.9" y2="15" />
+            <line x1="13.2" y1="17.5" x2="18.3" y2="9.5" />
+            <line x1="13.8" y1="18.3" x2="17.7" y2="16.8" />
+          </g>
+          <circle cx="4.5" cy="8" r="1.9" fill="currentColor" fillOpacity="0.2" />
+          <circle cx="4.5" cy="16" r="1.9" fill="currentColor" fillOpacity="0.2" />
+          <circle cx="12" cy="5" r="1.9" fill="currentColor" fillOpacity="0.2" />
+          <circle cx="12" cy="12" r="1.9" fill="currentColor" fillOpacity="0.25" />
+          <circle cx="12" cy="19" r="1.9" fill="currentColor" fillOpacity="0.2" />
+          <circle cx="19.5" cy="8" r="1.9" fill="currentColor" fillOpacity="0.2" />
+          <circle cx="19.5" cy="16" r="1.9" fill="currentColor" fillOpacity="0.2" />
+        </svg>
+      </div>
+    );
+  }
+
+  if (badge === "AI") {
+    return (
+      <div
+        className="mb-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+        aria-hidden="true"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="h-7 w-7"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
+          <path d="M9 13a4.5 4.5 0 0 0 3-4" />
+          <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" />
+          <path d="M3.477 10.896a4 4 0 0 1 .585-.396" />
+          <path d="M6 18a4 4 0 0 1-1.967-.516" />
+          <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18" />
+          <path d="M12 8h2l1.5-1.5" />
+          <path d="M12 11.5h4.5" />
+          <path d="M12 15h2.5l1.5 1.5" />
+          <circle cx="16.4" cy="5.6" r="0.9" fill="currentColor" stroke="none" />
+          <circle cx="17.5" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
+          <circle cx="16.8" cy="17.3" r="0.9" fill="currentColor" stroke="none" />
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="mb-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-500/25 bg-emerald-500/10"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none">
+        <rect x="7.5" y="3" width="14.5" height="18" rx="1.8" fill="#185C37" />
+        <path d="M9.3 3H14.75V7.5H7.5V4.8C7.5 3.8 8.3 3 9.3 3Z" fill="#21A366" />
+        <path d="M14.75 3H20.2C21.2 3 22 3.8 22 4.8V7.5H14.75V3Z" fill="#33C481" />
+        <rect x="7.5" y="7.5" width="7.25" height="4.5" fill="#107C41" />
+        <rect x="14.75" y="7.5" width="7.25" height="4.5" fill="#21A366" />
+        <rect x="7.5" y="12" width="7.25" height="4.5" fill="#185C37" />
+        <rect x="14.75" y="12" width="7.25" height="4.5" fill="#107C41" />
+        <rect x="12.5" y="7.2" width="1.3" height="11" rx="0.4" fill="#000000" fillOpacity="0.18" />
+        <rect x="2" y="6.5" width="11" height="11" rx="1.6" fill="#107C41" />
+        <path
+          d="M4.9 9.1H6.35L7.5 11.1L8.65 9.1H10.1L8.28 12L10.2 14.9H8.72L7.5 12.82L6.28 14.9H4.8L6.72 12L4.9 9.1Z"
+          fill="#FFFFFF"
+        />
+      </svg>
+    </div>
+  );
+}
+
 const PATH_STYLES = [
   "bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-500/10 dark:border-blue-500/30 dark:text-blue-300",
   "bg-orange-50 border-orange-200 text-orange-800 dark:bg-orange-500/10 dark:border-orange-500/30 dark:text-orange-300",
@@ -1707,15 +1829,15 @@ export default function ProfessionalLandingPage() {
             {metrics.map((m, i) => (
               <div
                 key={i}
-                className="bg-surface p-8 rounded-2xl border border-line hover:border-brand-red/60 transition"
+                className="rounded-2xl border border-purple-300/70 bg-purple-100/75 p-8 transition-all duration-300 hover:border-purple-500/60 hover:-translate-y-0.5 dark:border-[#C084FC]/30 dark:bg-gradient-to-br dark:from-[#4C2A6E] dark:via-[#3A1E57] dark:to-[#2A1540] dark:shadow-[inset_0_1px_0_0_rgba(233,213,255,0.22),0_12px_32px_-12px_rgba(42,21,64,0.55)] dark:hover:border-[#D8B4FE]/55 dark:hover:from-[#57317D] dark:hover:via-[#422363] dark:hover:to-[#31184A]"
               >
-                <span className="block text-2xl sm:text-3xl font-black bg-gradient-to-r from-brand-orange to-brand-red bg-clip-text text-transparent">
+                <span className="block text-2xl font-black text-purple-700 sm:text-3xl dark:text-white">
                   {m.val}
                 </span>
-                <p className="text-xs font-bold uppercase tracking-wider text-ink mt-2">
+                <p className="mt-2 text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-[#E9D5FF]">
                   {m.label}
                 </p>
-                <p className="text-xs text-muted mt-4 leading-relaxed">
+                <p className="mt-4 text-xs leading-relaxed text-zinc-700 dark:text-[#E4E4E7]/90">
                   {m.desc}
                 </p>
               </div>
@@ -1748,7 +1870,7 @@ export default function ProfessionalLandingPage() {
                 s.id === "fullstack-mobile" ? "web-mobile" :
                 s.id === "governance-pmo" ? "gouvernance-pmo" : "cloud-devops";
               return (
-                <div key={s.id} className="rounded-xl border border-line bg-surface">
+                <div key={s.id} className="rounded-xl border border-purple-300/70 bg-purple-100/75 transition-colors hover:border-purple-500/60 dark:border-purple-500/25 dark:bg-[#221433]/90 dark:hover:border-purple-400/50 dark:hover:bg-[#2c1a42]/95">
                   <button
                     type="button"
                     aria-expanded={isOpen}
@@ -1756,15 +1878,15 @@ export default function ProfessionalLandingPage() {
                     onClick={() => setOpenService(isOpen ? null : s.id)}
                     className="flex w-full items-center gap-3 px-3 py-3 text-left"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-orange/30 bg-brand-orange/10 text-brand-orange font-mono text-xs font-black">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-purple-300/70 bg-purple-50 text-purple-700 font-mono text-xs font-black dark:border-purple-400/20 dark:bg-white/[0.05] dark:text-purple-300">
                       {s.num}
                     </span>
-                    <span className="min-w-0 flex-1 text-[15px] font-black text-ink sm:text-base">{s.badge}</span>
+                    <span className="min-w-0 flex-1 text-[15px] font-black text-zinc-900 sm:text-base dark:text-white">{s.badge}</span>
                     <span aria-hidden="true" className="text-muted">{isOpen ? "−" : "+"}</span>
                   </button>
                   {isOpen && (
                     <div id={`service-${s.id}`} className="px-3 pb-3 pl-14">
-                      <p className="text-xs leading-relaxed text-muted line-clamp-2">{s.subtitle}</p>
+                      <p className="text-xs leading-relaxed text-zinc-700 line-clamp-2 dark:text-zinc-200">{s.subtitle}</p>
                       <Link href={`/services#${anchor}`} className="mt-2 inline-flex text-xs font-bold text-violet-700 underline underline-offset-4 dark:text-violet-300">
                         {lang === "FR" ? "Voir la fiche détaillée" : "View service details"} →
                       </Link>
@@ -1786,11 +1908,11 @@ export default function ProfessionalLandingPage() {
                 <Link
                   key={s.id}
                   href={`/services#${anchor}`}
-                  className="np-card np-card-hover min-w-0 p-5 sm:p-6"
+                  className="np-card np-card-hover min-w-0 border border-purple-300/70 bg-purple-100/75 p-5 transition-colors hover:border-purple-500/60 sm:p-6 dark:border-purple-500/25 dark:bg-[#221433]/90 dark:hover:border-purple-400/50 dark:hover:bg-[#2c1a42]/95"
                 >
-                  <span className="text-xs font-mono font-black text-brand-orange">{s.num}</span>
-                  <h3 className="mt-2 text-sm font-black leading-snug text-ink">{s.badge}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-muted line-clamp-2">{s.subtitle}</p>
+                  <span className="text-xs font-mono font-black text-purple-700 dark:text-purple-300">{s.num}</span>
+                  <h3 className="mt-2 text-sm font-black leading-snug text-zinc-900 dark:text-white">{s.badge}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-zinc-700 line-clamp-2 dark:text-zinc-200">{s.subtitle}</p>
                 </Link>
               );
             })}
@@ -2413,11 +2535,7 @@ export default function ProfessionalLandingPage() {
               className="np-card np-card-hover p-7 flex flex-col justify-between"
             >
               <div className="space-y-3">
-                <div
-                  className={`w-[60px] h-[60px] rounded-2xl border flex items-center justify-center font-mono font-black text-base ${c.chip}`}
-                >
-                  {c.badge}
-                </div>
+                <CertificationLogo badge={c.badge} />
                 <span className="text-[10px] font-black uppercase text-muted block">
                   {c.org}
                 </span>
